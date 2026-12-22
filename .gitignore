@@ -1,0 +1,27 @@
+.build/
+node_modules/
+bin/
+obj/
+dist/
+.vs/
+*.user
+*.obj
+*.exp
+*.lib
+/PayloadGame/
+*.sfs
+*.log
+*.pdb
+*.bundle
+*.zip
+.env
+.env.*
+
+# Publish only the playable Tiny Drone demo.
+/experiments/*
+!/experiments/TinyDrone/
+/experiments/TinyDrone/*
+!/experiments/TinyDrone/overdrive/
+!/experiments/TinyDrone/overdrive.py
+!/experiments/TinyDrone/OVERDRIVE.md
+!/experiments/TinyDrone/Tiny Drone - Overdrive.craft

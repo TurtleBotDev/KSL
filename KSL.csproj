@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <Managed>$(KspRoot)\KSP_x64_Data\Managed</Managed>
+    <Version>0.11.3</Version>
+    <PathMap>$(MSBuildProjectDirectory)=/KSL</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <Reference Include="$(Managed)\Assembly-CSharp.dll;$(Managed)\Assembly-CSharp-firstpass.dll;$(Managed)\UnityEngine*.dll" Private="false" />
+    <EmbeddedResource Include="runtime/*.js" LogicalName="%(Filename).js" />
+    <EmbeddedResource Include="node_modules/typescript/lib/typescript.js" LogicalName="typescript.js" />
+  </ItemGroup>
+</Project>
