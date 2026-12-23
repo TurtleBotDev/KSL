@@ -8,7 +8,9 @@ KSL 0.11.3 runs one TypeScript program per vessel. Start with an instrument that
 
 ## First program
 
-Attach a **KSL Flight Computer** to a powered craft with a command source. From the toolbar, open **KSL → + Program** and name the folder `instruments`. Replace `main.ts` with the example below. Save with **Ctrl+S**, go to the launchpad and select **Play instruments**.
+1. On a powered craft with KSL, choose **KSL → + Program → instruments**.
+2. Paste this into `main.ts`. Press **Ctrl+S**.
+3. On the pad, choose **Play instruments**. You keep control.
 
 ```ts
 import { terminal, ui, vessel, wait } from "ksl";
@@ -23,21 +25,25 @@ export async function main() {
 }
 ```
 
-On the pad, **Climb** should stay close to zero. Launch manually to see it change. **Finish** ends this example. For the instruments in the screenshots, copy [dashboard/main.ts](../examples/dashboard/main.ts) instead.
+Launch manually. **Climb** shows height above the starting point. **Finish** ends the program. [Dashboard source](../examples/dashboard/main.ts)
 
 ![Program library open beside the dashboard source](media/library.png)
 
-**Open folder** opens `GameData/KSL/PluginData/Programs`. Each direct child folder with a `main.ts` is a program. Keep `ksl.d.ts` and `tsconfig.json` in the Programs root for editor completions. Split a project into files with relative imports such as `import { steer } from "./guidance"`. Imports stay inside the program folder.
+**Open folder** opens `GameData/KSL/PluginData/Programs`. Keep `ksl.d.ts` and `tsconfig.json` for editor completions. Import local helpers with `import { steer } from "./guidance"`.
 
-**Library** shows projects on disk that the craft hasn't loaded. **Load** adds one to the craft. **Unload** keeps its files on disk. The editor detects external saves while open. If both editors changed the file, **Reload** takes the disk version and **Overwrite** takes the in-game buffer. Restart a running program to use new source.
+**Load** and **Unload** change the craft’s program list. Files stay on disk. Resolve conflicts with **Reload** (disk) or **Overwrite** (editor). Restart after edits.
 
-KSL compiles with TypeScript 5.9.3 and runs JavaScript modules in QuickJS-NG. The in-game compiler reports syntax errors. Use your IDE for full type checking. The runtime provides `"ksl"`, local modules and standard JavaScript, with no Node.js, npm packages, browser APIs or CLR access. Only run code you trust.
+KSL bundles TypeScript 5.9.3 and QuickJS-NG. Check types in your IDE. Use local modules only. No Node, npm, browser or CLR APIs. Run trusted scripts.
 
 ## Timing
 
-KSL follows KSP's physics updates. There is no separate 50 Hz timer. At normal speed the usual step is 0.02 simulated seconds. At 4× physics warp the step can grow to 0.08 seconds. The IDE displays the reciprocal of the current step, rounded to a whole number. That number describes simulation time. The number of updates you see per real second also depends on how fast KSP is running.
+KSL runs once per KSP physics tick. The IDE shows ticks per **simulated** second.
 
-Read the values you need each tick. Save a number like `const start = vessel.altitude` to keep a past reading. Holding a reference to `vessel` keeps showing live data.
+- At 1×, expect 20 ms per tick (50 Hz).
+- At 4× physics warp, expect 80 ms (12.5 Hz).
+- Use `time.delta` for the actual step. Real-time speed varies.
+
+Save `const start = vessel.altitude` for a snapshot. The `vessel` object stays live.
 
 | API | Meaning |
 |---|---|
@@ -48,7 +54,7 @@ Read the values you need each tick. Save a number like `const start = vessel.alt
 | `time.universal` | KSP universal time in seconds, useful for orbital events. |
 | `await wait.until(() => vessel.landed)` | Test the predicate on subsequent ticks until true. |
 
-Use the actual step length when accumulating quantities. This read-only example estimates how far a moving vessel travels over ten simulated seconds by adding speed times elapsed time.
+Use the actual step to estimate distance over ten simulated seconds.
 
 ```ts
 import { terminal, time, vessel, wait } from "ksl";
@@ -65,9 +71,13 @@ export async function main() {
 }
 ```
 
-Always `await` in a continuous loop. A busy loop can trip the watchdog before KSP can advance physics. Returning from `main` ends the session, including steering and callbacks.
+Always `await` in loops. A busy loop can trip the watchdog. Returning from `main` ends script control.
 
-Computers on one vessel share a program and draw 0.001 EC/s while unpacked, including at idle. Switching focus leaves a loaded, unpacked vessel running. Packing pauses it. Unloading the vessel, leaving the scene or losing power ends the session. Reloading a save restores the program selection, so press **Play** to start again.
+Computers on one vessel share one program and draw 0.001 EC/s while unpacked.
+
+- Switching focus keeps loaded, unpacked vessels running.
+- Packing pauses the program.
+- Unloading, leaving the scene or losing power stops it. Press **Play** to restart.
 
 ## Instruments
 
@@ -87,7 +97,7 @@ export async function main() {
 }
 ```
 
-`ui.metric` accepts a static tone or a callback returning `"normal"`, `"accent"`, `"info"`, `"warning"` or `"danger"`. Include units in the displayed value. Call `ui.clear()` before rebuilding a panel. `terminal.print` and `console.log` write to the terminal. A pending `terminal.input` consumes the next line.
+`ui.metric` accepts a tone or a callback returning `normal`, `accent`, `info`, `warning` or `danger`. Include units. `ui.clear()` resets the panel. `terminal.input` reads the next line.
 
 ![KSL flight widget displaying live dashboard metrics on the launchpad](media/widget.png)
 
@@ -108,13 +118,18 @@ Import `vessel` from `"ksl"`. All fields in this table are relative to `vessel`.
 | `heat` | Highest part temperature divided by its own limit, including both skin and interior. |
 | `crew.aboard`, `crew.capacity`, `sample` | Kerbals, seats, and the sample canister's `kg`, `subject` and `stored` fields. |
 
-Use `vessel.orbit` for orbital data. `apoapsis` and `periapsis` are metres above sea level. `period`, `timeToApoapsis` and `timeToPeriapsis` are seconds. Orbital `eastSpeed` and `northSpeed` are inertial. `state.r` and `state.v` are body-relative position and velocity vectors with Z north. `system` holds body parameters and epoch states. `phase` gives relative longitudes in degrees. Check `next?.body` before reading a predicted sphere-of-influence transition.
+Use `vessel.orbit` for inertial data.
+
+- Apsides use metres above sea level. Times use seconds.
+- `state.r` and `state.v` use body-relative axes with Z north.
+- `system` holds body data. `phase` gives relative longitude in degrees.
+- Check `next?.body` before using the next sphere-of-influence transition.
 
 ## Controls
 
-**Stop** or **F8** releases script control. The throttle stays at its last value. Press **X** to cut throttle on throttleable engines. Closing the KSL window keeps the script running. Test new controllers in a disposable sandbox flight.
+**F8** releases control but keeps the last throttle setting. **X** cuts throttle. Closing the editor leaves the program running. Test in Sandbox.
 
-This example holds the current nose direction for up to five seconds. Start in stable flight with SAS and other autopilots off. It leaves throttle and roll to the pilot and never stages.
+This example holds the nose direction for five seconds. Start in stable flight with SAS off. You control roll and throttle.
 
 ```ts
 import { autopilot, time, vessel, wait } from "ksl";
@@ -144,7 +159,7 @@ See [Hover](../Programs/Hover/main.ts) for a throttle loop and [Overdrive](../ex
 
 ## Fuel
 
-`vessel.liquidFuel` and `vessel.oxidizer` report connected stock resource units. `fuel.deltaV(315)` estimates m/s for a single stage at 315 seconds of specific impulse. It assumes 0.9 units of LiquidFuel per 1.1 units of Oxidizer and keeps excess propellant in the final mass.
+`vessel.liquidFuel` and `vessel.oxidizer` use KSP units. `fuel.deltaV(315)` estimates m/s for one stage at 315 s Isp with a 0.9:1.1 fuel mix.
 
 ```ts
 import { fuel, terminal } from "ksl";
@@ -157,13 +172,15 @@ export async function main() {
 }
 ```
 
-A positive tank position is toward the nose from the current centre of mass. Refresh IDs after staging or docking. `await fuel.transfer(fromId, toId, "LiquidFuel", 1)` requests one unit and returns how much actually moved. Await each transfer before the next. Move `"Oxidizer"` separately. If the result is zero, check supply, tank capacity, flow settings, crossfeed and career unlocks.
+A positive tank position points toward the nose. Refresh IDs after staging or docking.
+
+`await fuel.transfer(fromId, toId, "LiquidFuel", 1)` returns the amount moved. Await each transfer. Move `"Oxidizer"` separately. A zero result can mean blocked flow or no room.
 
 ## Aerodynamics
 
-Read `vessel.aero` for the current flight. Density is in kg/m³, pressure and dynamic pressure in kPa, sound speed in m/s and forces in kN. `angleOfAttack` is in degrees and can be undefined at rest or in vacuum. `dragOffset` estimates the axial centre of drag relative to the centre of mass, in metres.
+Read `vessel.aero` for density (kg/m³), pressure (kPa), sound speed (m/s) and forces (kN). `angleOfAttack` uses degrees and can be undefined at rest or in vacuum. `dragOffset` uses metres from the centre of mass.
 
-For a forecast, sample the current configuration with `await aero.prepare()`. Repeat after staging, changing gear or exposing parts. The example compares nose-first and tail-first drag, then predicts a tail-first coast to 1 km above sea level. Run it above 1 km. It sends no control commands.
+For a forecast, call `await aero.prepare()` after any change in shape. Try this unpowered prediction above 1 km. It leaves controls alone.
 
 ```ts
 import { aero, terminal, vessel } from "ksl";
@@ -183,11 +200,13 @@ export async function main() {
 }
 ```
 
-`aero.coast` integrates gravity, body drag and lift at constant mass and incidence, with up to 1,500 steps. Use `liftDirection: "down"` to reverse vertical-plane lift or `initial: { eastSpeed: 200 }` to test a hypothetical state. The target is an altitude surface. A crossing does not establish terrain clearance. The solver omits engine burns, steering, bank, temperatures and wing forces. Compare predictions with live telemetry before relying on them. [orbitalSlam](../Programs/orbitalSlam/main.ts) is a worked example.
+`aero.coast` integrates gravity, body drag and lift for up to 1,500 steps. It assumes constant mass and angle of attack.
+
+**Check terrain clearance separately.** The model omits thrust, bank, heating and wing forces. [See orbitalSlam](../Programs/orbitalSlam/main.ts).
 
 ## Warp
 
-Use timed on-rails warp only during a safe coast on the active vessel. Allow time for braking and attitude changes. Keep 1× physics during manoeuvres and atmospheric flight. KSP can restrict or interrupt a request.
+Use warp on a safe coast while active. Return to 1× for manoeuvres and atmospheric flight.
 
 ```ts
 import { terminal, time, vessel, warp } from "ksl";
@@ -199,11 +218,15 @@ export async function main() {
 }
 ```
 
-`await warp.to(ut)` takes a future universal time. Both timed methods resume on a physics update. `warp.setRate(multiplier)` requests a supported rate in the current mode. Check `warp.rate`, `warp.automatic` and `warp.physics`. `warp.cancel()` requests 1×. A packed program cannot poll for its own exit from manual on-rails warp.
+`await warp.to(ut)` targets a future universal time. Timed commands return false if stopped early.
+
+`warp.setRate(multiplier)` requests a supported rate. `warp.cancel()` returns to 1×. Packed programs cannot poll for an exit.
 
 ## Separation and radio
 
-Place one computer on each stage and load both programs before launch. `computers.list()` gives each terminal's flight ID and axial position. For a two-stage stack rooted on the upper stage, choose the aft terminal. Load [dashboard](../examples/dashboard/main.ts) on the stack first. This example arms the booster and waits for **manual staging**. It does not ignite an engine.
+Place a computer on each stage. Load both programs, including [dashboard](../examples/dashboard/main.ts). Use an upright stack rooted on the upper stage.
+
+This example arms the aft terminal. **Stage manually** when ready.
 
 ```ts
 import { computers, terminal, vessel, wait } from "ksl";
@@ -258,11 +281,13 @@ export async function main() {
 
 ## Robotics
 
-For Breaking Ground hinges and rotation servos, `robotics.servos()` reports IDs, angles, limits, speed, lock state and location relative to the centre of mass. Positive `axial` is toward the nose and positive `lateral` is to the right. Pass an unlocked servo's ID to `robotics.rotate(id, degrees, speed)`. Respect `min`, `max`, `minSpeed` and `maxSpeed`. Speed is in degrees per second. Command at most 16 distinct servos per tick.
+For Breaking Ground hinges and rotators, call `robotics.servos()` to find IDs and limits.
 
-For electric propellers, `controls.propeller(rpm, degrees, torquePercent)` sets a 0–460 RPM limit, blade pitch from −60° to 60° and torque from 0–100% (default 100%). Read `vessel.propeller` for rotor and blade counts, RPM, pitch, incidence and signed axial thrust in kN.
+Use `robotics.rotate(id, degrees, speed)` on an unlocked joint. Speed uses degrees/s. Command up to 16 servos per tick.
 
-Other C# plugins can register numeric telemetry on the game thread with `KSL.Telemetry.Register("mod.name", vessel => ...)`. Read it with `extra["mod.name"]`, handle `undefined` when unavailable and unregister the provider on removal.
+For electric propellers, use `controls.propeller(rpm, degrees, torquePercent)`. Limits are 0–460 RPM, ±60° and 0–100% torque. Read `vessel.propeller` for feedback.
+
+Other C# plugins can register numbers with `KSL.Telemetry.Register`. Check `extra["mod.name"]` for `undefined` before use.
 
 ## Troubleshooting
 

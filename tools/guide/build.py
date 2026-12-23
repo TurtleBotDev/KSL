@@ -2,7 +2,7 @@
 from html import escape as esc
 from pathlib import Path
 from string import Template
-import json, re, subprocess
+import hashlib, json, re, subprocess
 import markdown
 from bs4 import BeautifulSoup
 from pygments import highlight
@@ -16,7 +16,7 @@ repo = 'https://github.com/TurtleBotDev/KSL'
 version = re.search(r'<Version>(.*?)</Version>', (root / 'KSL.csproj').read_text()).group(1)
 download = f'{repo}/releases/download/v{version}/KSL-{version}-win64.zip'
 read = lambda name: (root / name).read_text(encoding='utf-8')
-api, manual, intro = map(read, ['docs/API.md', 'docs/flight-manual.md', 'README.md'])
+api, manual = map(read, ['docs/API.md', 'docs/flight-manual.md'])
 types = json.loads(subprocess.check_output(['node', str(src / 'symbols.cjs')]))
 pages = []
 
@@ -56,6 +56,12 @@ def render(text, key):
             <span><b>{'TS' if lang == 'ts' else '&gt;_'}</b>{label}</span>
             <button type="button" class="copy"><svg><use href="#copy"/></svg>Copy</button></div>
             <pre tabindex="0"><code>{lines}</code></pre></div>''','html.parser'))
+    if key == 'grasshopper':
+        panel = soup.select_one('.snippet')
+        toggle = soup.new_tag('button', attrs={'type':'button', 'id':'expand-code','aria-expanded':'false'})
+        toggle.string = 'Show full program'
+        panel.select_one('.file span').insert_after(toggle)
+        panel.select_one('pre')['hidden'] = ''
     return '\n'.join(line.rstrip() for line in str(soup).splitlines())
 
 group = 'Getting started'
@@ -64,23 +70,17 @@ home = '''<div class="hero">
 <h1>Kerbal Scripting<br>Language</h1>
 </div>
 
-KSL lets you program your spacecraft in **TypeScript**. Attach a flight computer, open the in-game editor and press Play. Write your own autopilot, build instruments or coordinate two vessels at separation.
+Write flight software in **TypeScript**. Run it on your craft inside KSP.
 
-[Install KSL](#install) · [Explore the API](#reference)
+[Install KSL](#install) · [First program](#first-program) · [Explore the API](#reference)
 
-## Your first flight program
+## grassHopper · Round trip
 
-''' + section(intro,'Your first flight program') + '''
+Launch, land on the VAB’s east helipad, wait three seconds and fly back.
 
-[Run this program on the launchpad →](#install)
+''' + (src/'flight.html').read_text(encoding='utf-8').replace('__TRACK__',json.dumps(json.loads((src/'round-trip.json').read_text()))) + '''
 
-## How programs work
-
-Use `main.ts` as the entry point in each program folder. Import flight data and commands from `"ksl"`. The editor can open the same files you work on in an external IDE.
-
-- [Read telemetry](#telemetry) to get altitude, attitude, speed and orbital data.
-- [Fly a heading](#controls) with a controller that gives control back after five seconds.
-- [Build a widget](#instruments) that shows live readings during flight.
+[Get the round-trip program →](#grasshopper)
 
 ## The in-game editor
 
@@ -89,25 +89,84 @@ Use `main.ts` as the entry point in each program folder. Import flight data and 
 [See the dashboard source](../examples/dashboard/main.ts) · [Editor shortcuts and settings](#editor)
 '''
 page('overview','Overview',home)
-page('install','Installation',f'''KSL {version} runs on **Kerbal Space Program 1.12.5 for Windows x64**. The compiler and JavaScript runtime are included. You don't need Node.js to play.
-
-[Download KSL {version} for Windows x64]({download})
+page('install','Installation',f'''[Download KSL {version} for Windows x64]({download})
 
 ## Install the mod
 
-''' + section(intro,'Install and run your first program').replace('paste the example','paste the [altimeter example](#overview-your-first-flight-program)') + '''
+1. Close KSP 1.12.5 and back up your existing programs.
+2. Extract the ZIP into the KSP folder.
+3. Check for `GameData/KSL/Plugins/KSL.dll`.
 
-## First launch
+## Add a computer
 
-Start with the [altimeter program](#overview-your-first-flight-program). It leaves the engines and controls alone. Use [First program](#first-program) to try a button on the pad. Some bundled scripts can stage or ignite engines. Read each program before pressing Play and use a sandbox save for new controllers.
+In the VAB, attach **Control → KSL Flight Computer**. Your craft needs ElectricCharge and a command source.
 
-## Requirements
+[Run a first program →](#first-program)
 
-The computer needs a command source and ElectricCharge. Every terminal on a craft shares the same running program. While unpacked, the computer uses 0.001 EC per simulated second. After a loss of power, restore charge and start the program again. Hinges, servos and electric propeller controls require Breaking Ground.
+**F8** stops the program. **X** cuts throttle. Some scripts ignite engines. Try new code in a sandbox save.''')
+page('first-program','First program',section(api,'First program').split('**Open folder**')[0] + '''
 
-[Having trouble?](#troubleshooting)''')
-page('first-program','First program',section(api,'First program').replace('**Open folder** opens','## Project folders\n\n**Open folder** opens').replace('KSL compiles with', '## TypeScript runtime\n\nKSL compiles with'))
-page('editor','Editor and files',section(manual,'Workbench').replace('Use **+ Program**','## Files and external editors\n\nUse **+ Program**').replace('Drag the KSL title','## Layout and settings\n\nDrag the KSL title').replace('Terminal commands include','![Editor preferences](media/settings.png)\n\n## Terminal commands\n\nTerminal commands include'))
+[Edit in your own IDE →](#editor)''')
+# Keep the teaching example in sync with the shipped flight controller.
+original = read('Programs/grassHopper/main.ts')
+single = original.replace('Launchpad to VAB east and back. Stop at landing ends the loop.',
+    'One round trip to VAB east. Stop at landing ends the flight early.').replace(
+    '        await wait.seconds(3);', '        if (landings === 2) break;\n        await wait.seconds(3);')
+assert single.count('landings === 2') == 1
+page('grasshopper','grassHopper', '''**Launchpad → VAB east helipad → Launchpad** · [Replay](#overview-grasshopper-round-trip)
+
+## Before you fly
+
+- Kerbin, level 3 VAB, clear pads, 1× physics.
+- One stage, no clamps, stable legs and a powered computer.
+- Throttleable liquid engines, gimbals, TWR above 1.18 and fuel for both hops.
+
+## Run one round trip
+
+1. Create **roundTrip**. Paste the code below into `main.ts` and save.
+2. Start on the pad. Check staging. **Play roundTrip** counts down three seconds, then stages once if no throttleable engine is active.
+3. Watch **To** and **Leg** in the widget.
+
+**Stop at landing** ends the program at the next touchdown. **F8** releases control. **X** cuts throttle.
+
+<!--ROUNDTRIP-->
+
+<details class="more-info"><summary>How does it land?</summary>
+<ul><li>Climb to 46 m above the roof.</li>
+<li>Brake until horizontal error is under 1.8 m and sideways speed is below 0.65 m/s for over 0.8 seconds.</li>
+<li>Land, wait three seconds and check fuel and stability.</li>
+<li>Return if fuel and oxidizer each cover 115% of the last hop’s use. The return can cost more.</li></ul></details>
+
+The [bundled grassHopper](../Programs/grassHopper/main.ts) repeats. This copy stops after two landings.'''.replace('<!--ROUNDTRIP-->','```ts\n'+single.rstrip()+'\n```'))
+page('editor','Editor and files','''Use **Open folder** to edit in your preferred IDE. Each folder contains a `main.ts`.
+
+## Files
+
+| Action | Result |
+|---|---|
+| **+ Program** | Create a folder with a `main.ts` entry point. |
+| **+ File** | Add a helper. Use `import { steer } from "./guidance"`. |
+| **Ctrl+S** | Save the current file. |
+| **Load / Unload** | Change the craft’s program list. Files stay on disk. |
+| **Reload / Overwrite** | Keep the disk copy or the editor copy when changes conflict. |
+
+External saves refresh unmodified buffers. Restart a running script to pick up changes.
+
+## TypeScript
+
+Keep `ksl.d.ts` and `tsconfig.json` for completions and type checks in your IDE. KSL checks syntax in game.
+
+KSL bundles TypeScript 5.9.3 and QuickJS-NG. Import `"ksl"` or local files. Node, npm packages, the browser DOM and CLR bindings are unavailable. Only run trusted code.
+
+## Layout
+
+Drag the title to move. Resize from the bottom right. Zoom with Ctrl+wheel. **Widget** keeps instruments visible.
+
+![Editor preferences](media/settings.png)
+
+## Terminal
+
+Try `help`, `ls`, `load Hover`, `status`, `stop` or `clear`.''')
 group = 'Programming'
 for key, title, name, modules, headings in [
  ('timing','Timing and physics','Timing','time wait',[('Use the actual step','Integrating over time'),('Computers on one vessel','Vessel lifetime')]),
@@ -132,24 +191,33 @@ page('reference','API reference','''Look up a field, method or return type. Sele
 
 <div class="filter"><input type="search" id="filter" aria-label="Filter API reference" placeholder="Filter by name or type…" autocomplete="off"><span aria-live="polite" id="count"></span></div>
 ''')
-page('examples','Flight examples','''## Read-only instruments
+page('examples','Flight examples','''Try powered flights in a sandbox save. **F8** stops a script. **X** cuts throttle.
 
-[Dashboard](../examples/dashboard/main.ts) shows altitude, speed and fuel without changing the controls. [Tiny Drone](#drone) is a full flight controller for its own craft.
-
-## Launch and landing
-
-''' + section(manual,'Landing programs').replace('**Hover**','[Hover](../Programs/Hover/main.ts)').replace('**hoverslam** (formerly ReturnToPad)','[hoverslam](../Programs/hoverslam/main.ts)').replace('**grassHopper**','[grassHopper](../Programs/grassHopper/main.ts)').split('- Both programs')[0]+'''
-
-## Orbital return
-
-''' + section(manual,'Experimental orbital return').split('###')[0].replace('**deorbit**','[deorbit](../Programs/deorbit/main.ts)').replace('**orbitalSlam**','[orbitalSlam](../Programs/orbitalSlam/main.ts)')+'''
+| Program | Start here |
+|---|---|
+| [Dashboard](../examples/dashboard/main.ts) | Read instruments without taking control. |
+| [grassHopper](#grasshopper) | Shuttle to the VAB roof and back. **Play can ignite engines.** |
+| [Hover](../Programs/Hover/main.ts) | Hold altitude. **Launch** fires a stage on the ground. |
+| [hoverslam](../Programs/hoverslam/main.ts) | Start airborne near KSC with active engines. |
+| [orbitalSlam](../Programs/orbitalSlam/main.ts) | Return from orbit. Check the [vehicle requirements](../docs/flight-manual.md#experimental-orbital-return) first. |
+| [Tiny Drone](#drone) | Fly the obstacle course using the included craft. |
 
 ## Two computers
 
 ![Starship descending to a second helipad beside its booster](media/helipad.gif)
 
 Each stage can run its own program after [separation](#separation-and-radio). The Starship landing is a demonstration video. The playable vehicle is [Tiny Drone](#drone).''')
-page('drone','Tiny Drone',read('experiments/TinyDrone/OVERDRIVE.md').split('\n',1)[1].replace('](overdrive','](../experiments/TinyDrone/overdrive').replace('## Fly the lap','![Tiny Drone flips under a bridge and powers away](media/preview.gif)\n\n## Fly the lap'))
+page('drone','Tiny Drone',f'''[Watch the full flight](media/overdrive.mp4) · [Read the program](../experiments/TinyDrone/overdrive/main.ts)
+
+![Tiny Drone flips under a bridge and powers away](media/preview.gif)
+
+1. Install the [demo ZIP]({repo}/releases/download/v{version}/KSL-Overdrive-{version}.zip). It includes KSL.
+2. In Sandbox, launch **Tiny Drone - Overdrive** unmodified at the stock, fully upgraded KSC.
+3. Select **overdrive**. **Play ignites the engine after 0.6 seconds.**
+
+Keep 1× physics. **F8** releases control. **X** cuts throttle.
+
+[Course and setup details](../experiments/TinyDrone/OVERDRIVE.md)'''.replace('../experiments/TinyDrone/OVERDRIVE.md',repo+'/blob/main/experiments/TinyDrone/OVERDRIVE.md'))
 page('troubleshooting','Troubleshooting',section(api,'Troubleshooting'))
 page('build','Build from source',section(manual,'Building from source')+'''
 
@@ -202,6 +270,9 @@ for i,(group,key,title,body,modules) in enumerate(pages):
 
 template = Template((src/'template.html').read_text(encoding='utf-8'))
 index = template.substitute(repo=repo, version=version, download=download, nav=nav, articles=articles)
+for file in ['guide.js','guide.css','mark.svg']:
+    digest = hashlib.sha256((docs / 'assets' / file).read_bytes()).hexdigest()[:10]
+    index = index.replace('assets/' + file, 'assets/' + file + '?v=' + digest)
 check = BeautifulSoup(index,'html.parser')
 ids = [e['id'] for e in check.select('[id]')]
 assert len(ids) == len(set(ids)), "Duplicate ID"

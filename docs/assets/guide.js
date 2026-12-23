@@ -93,6 +93,13 @@
             route();
         }
     });
+    const toggle = $("#expand-code");
+    toggle.onclick = () => {
+        const pre = toggle.closest(".snippet").querySelector("pre");
+        pre.hidden = !pre.hidden;
+        toggle.setAttribute("aria-expanded",String(!pre.hidden));
+        toggle.textContent = pre.hidden ? "Show full program" : "Hide program";
+    };
     for (const button of all(".copy")) {
         button.onclick = async () => {
             const code = button.closest(".snippet").querySelector("code");
@@ -101,6 +108,7 @@
                 await navigator.clipboard.writeText(code.textContent);
                 text = "Code copied";
             } catch {
+                if (code.parentElement.hidden) toggle.click();
                 const r = document.createRange();
                 r.selectNodeContents(code);
                 const selection = window.getSelection();
@@ -119,7 +127,7 @@
         const symbol = el.classList.contains("symbol");
         const title = symbol ? el.id : el.dataset.title || el.textContent;
         const group = el === page ? page.dataset.group : page.dataset.title;
-        const body = page.id === "reference" && !symbol ? "" : el.textContent;
+        const body = page.id === "reference" && !symbol ? "" : el.textContent.replace(/\[\[.*?\]\]/g,"");
         return {title, group, id:el.id, name:title.toLowerCase(), text:(title+" "+body).toLowerCase()};
     });
     function results() {
@@ -173,5 +181,60 @@
             hits[choice].scrollIntoView({block:"nearest"});
         }
     });
+    // Replay samples emitted by the two-leg program in the flight test model.
+    const track = JSON.parse($("#track").textContent);
+    const firstTouch = track.find(row => row[5] === "Landed")[0];
+    const duration = track[track.length-1][0];
+    const scrub = $("#scrub");
+    const play = $("#playflight");
+    const x = point => 70 - point[1]*564/626;
+    const y = point => 143 - (point[2]-72.5)*81/103.1;
+    $("#path").setAttribute("d",track.filter(row => row[0] <= firstTouch).map((p,i) =>
+        (i ? "L" : "M")+x(p).toFixed(1)+" "+y(p).toFixed(1)).join(" "));
+    let animation, last = 0, elapsed = 0;
+    function draw(t) {
+        elapsed = Math.min(t,duration);
+        const j = Math.max(1,track.findIndex(p=>p[0]>=elapsed));
+        const a = track[j-1], b = track[j];
+        const f = (elapsed-a[0])/(b[0]-a[0]);
+        const p = f < 1 ? a : b;
+        const mix = fn => fn(a)*(1-f)+fn(b)*f;
+        const tilt = Math.max(-12, Math.min(12,(x(b)-x(a))*1.8));
+        $("#vehicle").setAttribute("transform","translate("+mix(x)+","+mix(y)+") rotate("+tilt+") scale(.76)");
+        $("#plume").style.display = p[3] ? "" : "none";
+        $("#elapsed").textContent = elapsed.toFixed(1)+" s";
+        $("#phase").textContent = p[5];
+        $("#throttle").textContent = p[3] == null ? "—" : p[3]+"%";
+        $("#velocity").textContent = mix(v=>v[4]).toFixed(1)+" m/s";
+        $("#leg").textContent = elapsed>=duration ? "Back on the pad" :
+            p[5]==="Landed" ? "On the roof" : elapsed<firstTouch ? "To the VAB →" : "← Return to pad";
+        scrub.value = elapsed;
+    }
+    function pause() {
+        cancelAnimationFrame(animation);
+        animation = null;
+        play.textContent = elapsed >= duration ? "↻ Replay" : "▶ Play";
+    }
+    function frame(now) {
+        if (active.id !== "overview" || document.hidden || modal.open) { pause(); return; }
+        draw(elapsed + Math.max(0,now-last)*.008);
+        last = now;
+        if (elapsed >= duration) pause();
+        else animation = requestAnimationFrame(frame);
+    }
+    play.onclick = () => {
+        if (animation) { pause(); return; }
+        if (elapsed >= duration) draw(0);
+        last = performance.now();
+        play.textContent = "Ⅱ Pause";
+        animation = requestAnimationFrame(frame);
+    };
+    function seek(t) { draw(t); pause(); }
+    scrub.max = duration;
+    scrub.oninput = () => seek(Number(scrub.value));
+    $("#roof").onclick = () => seek(firstTouch);
+    $("#end").onclick = () => seek(duration);
+    document.addEventListener("visibilitychange",()=>{ if (document.hidden) pause(); });
+    draw(0);
     route();
 })();

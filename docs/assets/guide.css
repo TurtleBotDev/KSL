@@ -175,3 +175,34 @@ dialog::backdrop {background:#0a172b70;backdrop-filter:blur(3px)}
   .hero h1,.hero .eyebrow {color:black}
   .snippet pre {white-space:pre-wrap}
 }
+
+.flight {margin:20px 0 14px;background:#102234;color:#d4e1eb;border-radius:12px;overflow:hidden}
+.flight svg {display:block;width:100%;height:auto;stroke:none}
+.readout,.player {display:flex;align-items:center;gap:12px;padding:13px 20px;background:#192e43}
+.readout {justify-content:space-between}
+.readout>div {flex:1}
+.readout small,.readout b {display:block}
+.readout small {font-size:12px;color:#b7ccdd}
+.readout b {font:600 15px/1.5 Consolas,monospace;color:#7bedce}
+.player {border-bottom:1px solid #315066}
+.player input {flex:1;min-width:0;accent-color:#60e1bf;cursor:pointer}
+.player button {font-size:13px;padding:5px 12px;border-radius:5px;background:#2e485e;color:white;font-weight:600}
+.player #playflight {background:#75ebcb;color:#0b2e2e;min-width:80px}
+.flight figcaption {font-size:13px;padding:9px 20px;color:#c2d4e6}
+#grasshopper .snippet pre {max-height:64vh}
+@media(max-width:620px){
+  .readout,.player {gap:6px;padding:10px}
+  .readout small {font-size:10px}
+  .readout b {font-size:12px}
+  .flight figcaption {font-size:12px;padding:8px 12px}
+  .player button {padding:5px 8px;font-size:12px}
+  .player #playflight {min-width:68px}
+  .flight svg text {font-size:21px}
+  #overview-grasshopper-round-trip {font-size:21px}
+}
+
+#expand-code {color:#88f1d3;font:600 13px "Segoe UI",sans-serif}
+.more-info {margin:18px 0;padding:10px 16px;border:1px solid var(--line);border-radius:8px}
+.more-info summary {font-weight:600;color:var(--accent)}
+#grasshopper .copy {background:#71e5c7;color:#12283c;font-weight:bold;padding:6px 12px;border-radius:5px}
+@media(max-width:410px){#grasshopper .file {padding:10px} #grasshopper .file b {display:none}}
