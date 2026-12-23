@@ -35,6 +35,8 @@ KSL compiles with TypeScript 5.9.3 and runs JavaScript modules in QuickJS-NG. Th
 
 ## Timing
 
+KSL follows KSP's physics updates. There is no separate 50 Hz timer. At normal speed the usual step is 0.02 simulated seconds. At 4× physics warp the step can grow to 0.08 seconds. The IDE displays the reciprocal of the current step, rounded to a whole number. That number describes simulation time. The number of updates you see per real second also depends on how fast KSP is running.
+
 Read the values you need each tick. Save a number like `const start = vessel.altitude` to keep a past reading. Holding a reference to `vessel` keeps showing live data.
 
 | API | Meaning |
@@ -45,6 +47,23 @@ Read the values you need each tick. Save a number like `const start = vessel.alt
 | `time.realSeconds`, `await wait.realSeconds(2)` | Elapsed wall time and a delay that resumes on a physics update. |
 | `time.universal` | KSP universal time in seconds, useful for orbital events. |
 | `await wait.until(() => vessel.landed)` | Test the predicate on subsequent ticks until true. |
+
+Use the actual step length when accumulating quantities. This read-only example estimates how far a moving vessel travels over ten simulated seconds by adding speed times elapsed time.
+
+```ts
+import { terminal, time, vessel, wait } from "ksl";
+
+export async function main() {
+    const end = time.seconds + 10;
+    let distance = 0;
+    while (time.seconds < end) {
+        const dt = Math.min(time.delta, end - time.seconds);
+        distance += vessel.surfaceSpeed * dt;
+        await wait.tick();
+    }
+    terminal.print("Distance", Math.round(distance), "m");
+}
+```
 
 Always `await` in a continuous loop. A busy loop can trip the watchdog before KSP can advance physics. Returning from `main` ends the session, including steering and callbacks.
 

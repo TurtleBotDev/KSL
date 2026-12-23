@@ -1,0 +1,952 @@
+<!doctype html>
+<!-- Generated with tools/guide/build.py. Edit the template or Markdown sources. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KSL · Kerbal Scripting Language</title>
+<meta name="description" content="Program your spacecraft in TypeScript. Install the KSL flight computer, run a first program and explore the Kerbal Space Program API with examples.">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/guide.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ksl-theme')||'light'}catch{}</script>
+<script defer src="assets/guide.js"></script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/></symbol>
+<symbol id="magnify" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 1a11.2 11.2 0 0 0-3.55 21.82c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.75-1.32-3.75-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.69.08-.69 1.12.08 1.71 1.15 1.71 1.15 1 1.71 2.62 1.22 3.26.93.1-.72.39-1.22.71-1.5-2.49-.28-5.1-1.24-5.1-5.53 0-1.22.44-2.23 1.15-3.01-.11-.29-.5-1.43.11-2.97 0 0 .94-.3 3.08 1.15a10.78 10.78 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.97a4.32 4.32 0 0 1 1.15 3.01c0 4.3-2.62 5.24-5.11 5.52.4.35.76 1.03.76 2.08v2.93c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 1Z"/></symbol>
+</svg>
+<a href="#content" class="skip">Skip to content</a>
+<header><div class="top">
+<button class="icon" id="menu" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+<a class="brand" href="#overview"><img width="34" height="34" src="assets/mark.svg" alt="">KSL <span>Docs</span></a>
+<a class="version" href="https://github.com/TurtleBotDev/KSL/releases/tag/v0.11.3">v0.11.3</a>
+<button id="search"><svg><use href="#magnify"/></svg><span>Search the guide</span><kbd>Ctrl K</kbd></button>
+<button class="icon" id="theme" aria-label="Switch colour theme" title="Switch colour theme"><svg viewBox="0 0 24 24"><path class="moon" d="M21 13A9.4 9.4 0 0 1 11 3a9.2 9.2 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></g></svg></button>
+<a href="https://github.com/TurtleBotDev/KSL" class="git" aria-label="KSL on GitHub"><svg><use href="#github"/></svg><span>GitHub</span></a>
+<a href="https://github.com/TurtleBotDev/KSL/releases/download/v0.11.3/KSL-0.11.3-win64.zip" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download <span>KSL</span></a>
+</div></header>
+<div class="layout">
+<button id="shade" aria-label="Close navigation" tabindex="-1"></button>
+<nav id="navigation" aria-label="Guide">
+<h2>Getting started</h2>
+<a href="#overview">Overview</a>
+<a href="#install">Installation</a>
+<a href="#first-program">First program</a>
+<a href="#editor">Editor and files</a>
+
+<h2>Programming</h2>
+<a href="#timing">Timing and physics</a>
+<a href="#instruments">Widgets and terminal</a>
+<a href="#telemetry">Vessel and orbit</a>
+<a href="#controls">Flight controls</a>
+<a href="#fuel">Fuel and tanks</a>
+<a href="#aerodynamics">Aerodynamics</a>
+<a href="#warp">Time warp</a>
+<a href="#separation-and-radio">Separation and radio</a>
+<a href="#robotics">Robotics and extensions</a>
+
+<h2>Reference</h2>
+<a href="#reference">API reference</a>
+<a href="#examples">Flight examples</a>
+<a href="#drone">Tiny Drone</a>
+<a href="#troubleshooting">Troubleshooting</a>
+<a href="#build">Build from source</a>
+</nav>
+<main id="content" tabindex="-1"><article id="overview" data-title="Overview" data-group="Getting started">
+<div class="hero">
+<div class="eyebrow">KSP 1.12.5   /   Windows x64</div>
+<h1>Kerbal Scripting<br/>Language</h1>
+</div>
+<p>KSL lets you program your spacecraft in <strong>TypeScript</strong>. Attach a flight computer, open the in-game editor and press Play. Write your own autopilot, build instruments or coordinate two vessels at separation.</p>
+<p><a href="#install">Install KSL</a> · <a href="#reference">Explore the API</a></p>
+<h2 id="overview-your-first-flight-program">Your first flight program</h2>
+<p>This <code>main.ts</code> waits for liftoff, tracks your height above the launchpad and prints the peak at touchdown. You fly the craft.</p>
+<div class="snippet"><div class="file">
+<span><b>TS</b>main.ts</span>
+<button class="copy" type="button"><svg><use href="#copy"></use></svg>Copy</button></div>
+<pre tabindex="0"><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">terminal</span><span class="p">,</span><span class="w"> </span><span class="nx">ui</span><span class="p">,</span><span class="w"> </span><span class="nx">vessel</span><span class="p">,</span><span class="w"> </span><span class="nx">wait</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"ksl"</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">metres</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">value</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">round</span><span class="p">(</span><span class="nx">value</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s2">" m"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">pad</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">vessel</span><span class="p">.</span><span class="nx">altitude</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nx">peak</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nx">ui</span><span class="p">.</span><span class="nx">metric</span><span class="p">(</span><span class="s2">"Above pad"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">metres</span><span class="p">(</span><span class="nx">vessel</span><span class="p">.</span><span class="nx">altitude</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">pad</span><span class="p">));</span>
+<span class="w">    </span><span class="nx">ui</span><span class="p">.</span><span class="nx">metric</span><span class="p">(</span><span class="s2">"Peak"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">metres</span><span class="p">(</span><span class="nx">peak</span><span class="p">),</span><span class="w"> </span><span class="s2">"accent"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">wait</span><span class="p">.</span><span class="nx">until</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="o">!</span><span class="nx">vessel</span><span class="p">.</span><span class="nx">landed</span><span class="p">);</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">vessel</span><span class="p">.</span><span class="nx">landed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">peak</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">max</span><span class="p">(</span><span class="nx">peak</span><span class="p">,</span><span class="w"> </span><span class="nx">vessel</span><span class="p">.</span><span class="nx">altitude</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">pad</span><span class="p">);</span>
+<span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="nx">wait</span><span class="p">.</span><span class="nx">tick</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">terminal</span><span class="p">.</span><span class="nx">print</span><span class="p">(</span><span class="s2">"Touchdown! Peak height"</span><span class="p">,</span><span class="w"> </span><span class="nx">metres</span><span class="p">(</span><span class="nx">peak</span><span class="p">));</span>
+<span class="p">}</span></code></pre></div>
+<p>KSL runs one program per vessel. <code>ui.metric</code> reads its value from a callback, so you register each instrument once. <code>await wait.tick()</code> resumes on KSP’s next physics step. At 1× that is usually every 20 ms of simulated time. Use <code>time.delta</code> in calculations.</p>
+<p><a href="#install">Run this program on the launchpad →</a></p>
+<h2 id="overview-how-programs-work">How programs work</h2>
+<p>Use <code>main.ts</code> as the entry point in each program folder. Import flight data and commands from <code>"ksl"</code>. The editor can open the same files you work on in an external IDE.</p>
+<ul>
+<li><a href="#telemetry">Read telemetry</a> to get altitude, attitude, speed and orbital data.</li>
+<li><a href="#controls">Fly a heading</a> with a controller that gives control back after five seconds.</li>
+<li><a href="#instruments">Build a widget</a> that shows live readings during flight.</li>
+</ul>
+<h2 id="overview-the-in-game-editor">The in-game editor</h2>
+<p><a href="media/editor.png"><img alt="The TypeScript editor running the dashboard program" loading="lazy" src="media/editor.png"/></a></p>
+<p><a href="https://github.com/TurtleBotDev/KSL/blob/main/examples/dashboard/main.ts">See the dashboard source</a> · <a href="#editor">Editor shortcuts and settings</a></p><footer><span></span><a href="#install"><small>Next →</small>Installation</a></footer></article>
+<article id="install" data-title="Installation" data-group="Getting started">
+<div class="eyebrow">Getting started</div><h1>Installation</h1><p>KSL 0.11.3 runs on <strong>Kerbal Space Program 1.12.5 for Windows x64</strong>. The compiler and JavaScript runtime are included. You don't need Node.js to play.</p>
+<p><a href="https://github.com/TurtleBotDev/KSL/releases/download/v0.11.3/KSL-0.11.3-win64.zip">Download KSL 0.11.3 for Windows x64</a></p>
+<h2 id="install-install-the-mod">Install the mod</h2>
+<ol>
+<li>Close KSP. Back up any existing programs and extract the <a href="https://github.com/TurtleBotDev/KSL/releases/download/v0.11.3/KSL-0.11.3-win64.zip">KSL ZIP</a> into the game folder. Check for <code>GameData/KSL/Plugins/KSL.dll</code>.</li>
+<li>In the VAB or SPH, attach a <strong>KSL Flight Computer</strong> from <strong>Control</strong> to a powered craft with a command source.</li>
+<li>Open <strong>KSL → + Program</strong>, name it <code>altimeter</code>, paste the <a href="#overview-your-first-flight-program">altimeter example</a> into <code>main.ts</code> and save with <strong>Ctrl+S</strong>.</li>
+<li>On the pad, select <strong>Play altimeter</strong> and switch to <strong>Widget</strong>. Both readings should start near zero. Launch manually and watch the peak hold as you descend.</li>
+</ol>
+<p><strong>F8</strong> stops a program and releases control. The last throttle setting stays in effect. Press <strong>X</strong> to cut throttle if needed. Closing the editor leaves the program running.</p>
+<h2 id="install-first-launch">First launch</h2>
+<p>Start with the <a href="#overview-your-first-flight-program">altimeter program</a>. It leaves the engines and controls alone. Use <a href="#first-program">First program</a> to try a button on the pad. Some bundled scripts can stage or ignite engines. Read each program before pressing Play and use a sandbox save for new controllers.</p>
+<h2 id="install-requirements">Requirements</h2>
+<p>The computer needs a command source and ElectricCharge. Every terminal on a craft shares the same running program. While unpacked, the computer uses 0.001 EC per simulated second. After a loss of power, restore charge and start the program again. Hinges, servos and electric propeller controls require Breaking Ground.</p>
+<p><a href="#troubleshooting">Having trouble?</a></p><footer><a href="#overview"><small>← Previous</small>Overview</a><a href="#first-program"><small>Next →</small>First program</a></footer></article>
+<article id="first-program" data-title="First program" data-group="Getting started">
+<div class="eyebrow">Getting started</div><h1>First program</h1><p>Attach a <strong>KSL Flight Computer</strong> to a powered craft with a command source. From the toolbar, open <strong>KSL → + Program</strong> and name the folder <code>instruments</code>. Replace <code>main.ts</code> with the example below. Save with <strong>Ctrl+S</strong>, go to the launchpad and select <strong>Play instruments</strong>.</p>
+<div class="snippet"><div class="file">
+<span><b>TS</b>main.ts</span>
+<button class="copy" type="button"><svg><use href="#copy"></use></svg>Copy</button></div>
+<pre tabindex="0"><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">terminal</span><span class="p">,</span><span class="w"> </span><span class="nx">ui</span><span class="p">,</span><span class="w"> </span><span class="nx">vessel</span><span class="p">,</span><span class="w"> </span><span class="nx">wait</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"ksl"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">vessel</span><span class="p">.</span><span class="nx">altitude</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nx">done</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">ui</span><span class="p">.</span><span class="nx">metric</span><span class="p">(</span><span class="s2">"Climb"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="nx">vessel</span><span class="p">.</span><span class="nx">altitude</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">start</span><span class="p">).</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s2">" m"</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">ui</span><span class="p">.</span><span class="nx">button</span><span class="p">(</span><span class="s2">"Finish"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">done</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">wait</span><span class="p">.</span><span class="nx">until</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">done</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">terminal</span><span class="p">.</span><span class="nx">print</span><span class="p">(</span><span class="s2">"Final height above start"</span><span class="p">,</span><span class="w"> </span><span class="nx">vessel</span><span class="p">.</span><span class="nx">altitude</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">start</span><span class="p">,</span><span class="w"> </span><span class="s2">"m"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>On the pad, <strong>Climb</strong> should stay close to zero. Launch manually to see it change. <strong>Finish</strong> ends this example. For the instruments in the screenshots, copy <a href="https://github.com/TurtleBotDev/KSL/blob/main/examples/dashboard/main.ts">dashboard/main.ts</a> instead.</p>
+<p><a href="media/library.png"><img alt="Program library open beside the dashboard source" loading="lazy" src="media/library.png"/></a></p>
+<h2 id="first-program-project-folders">Project folders</h2>
+<p><strong>Open folder</strong> opens <code>GameData/KSL/PluginData/Programs</code>. Each direct child folder with a <code>main.ts</code> is a program. Keep <code>ksl.d.ts</code> and <code>tsconfig.json</code> in the Programs root for editor completions. Split a project into files with relative imports such as <code>import { steer } from "./guidance"</code>. Imports stay inside the program folder.</p>
+<p><strong>Library</strong> shows projects on disk that the craft hasn't loaded. <strong>Load</strong> adds one to the craft. <strong>Unload</strong> keeps its files on disk. The editor detects external saves while open. If both editors changed the file, <strong>Reload</strong> takes the disk version and <strong>Overwrite</strong> takes the in-game buffer. Restart a running program to use new source.</p>
+<h2 id="first-program-typescript-runtime">TypeScript runtime</h2>
+<p>KSL compiles with TypeScript 5.9.3 and runs JavaScript modules in QuickJS-NG. The in-game compiler reports syntax errors. Use your IDE for full type checking. The runtime provides <code>"ksl"</code>, local modules and standard JavaScript, with no Node.js, npm packages, browser APIs or CLR access. Only run code you trust.</p><footer><a href="#install"><small>← Previous</small>Installation</a><a href="#editor"><small>Next →</small>Editor and files</a></footer></article>
+<article id="editor" data-title="Editor and files" data-group="Getting started">
+<div class="eyebrow">Getting started</div><h1>Editor and files</h1><p><strong>Loaded</strong> lists this craft's programs. <strong>Library</strong> lists the other project folders on disk. Use <strong>Load</strong> or <strong>Unload</strong> to change the craft's selection. The choice is stored on its parts when you save the craft or flight. A new computer starts with only <code>assent</code>. Only the running project is compiled. Unloading preserves files, and KSL blocks unloading a running program or an unsaved editor. The other included programs are available under Library.</p>
+<h2 id="editor-files-and-external-editors">Files and external editors</h2>
+<p>Use <strong>+ Program</strong> to create a folder and main.ts. <strong>+ File</strong> creates another TypeScript file in the selected project. A project is a direct child of <code>GameData/KSL/PluginData/Programs</code> containing <code>main.ts</code>. Use <strong>Open folder</strong> to open the Programs root in your preferred IDE. Keep tsconfig.json and ksl.d.ts there for completions and static checks.</p>
+<p>Save with Ctrl+S. The file tree and current buffer poll disk every 0.55 s while open. Clean files refresh automatically. When edits collide, <strong>Reload</strong> discards local changes and <strong>Overwrite</strong> keeps the buffer. Running sessions use the files read at launch. Stop and play again for new code. No unsaved changes are persisted across game scene changes.</p>
+<h2 id="editor-layout-and-settings">Layout and settings</h2>
+<p>Drag the KSL title to move. Drag the dotted lower-right corner to resize. Use <strong>− / +</strong>, Ctrl+wheel or the percentage reset for zoom. <strong>Max</strong> fills the screen. <strong>Widget</strong> keeps just the instruments and stop control. <strong>Settings</strong> controls transparency, line numbers and syntax colours. New and reset layouts start with 20% transparency. Your saved preferences take priority. The full editor shrinks to 560 × 340 at 100% zoom or 336 × 204 at 60%. On narrow windows, Open folder moves beside Programs and zoom moves to the footer. Preferences are saved in PluginData/layout.txt and fitted to the current display.</p>
+<p><a href="media/settings.png"><img alt="Editor preferences" loading="lazy" src="media/settings.png"/></a></p>
+<h2 id="editor-terminal-commands">Terminal commands</h2>
+<p>Terminal commands include <code>help</code>, <code>ls</code>, <code>load Hover</code>, <code>unload Hover</code>, <code>run</code>, <code>run assent</code>, <code>stop</code>, <code>status</code> and <code>clear</code>. When a program requests input the next line answers it.</p><footer><a href="#first-program"><small>← Previous</small>First program</a><a href="#timing"><small>Next →</small>Timing and physics</a></footer></article>
+<article id="timing" data-title="Timing and physics" data-group="Programming">
+<div class="eyebrow">Programming</div><h1>Timing and physics</h1><p>KSL follows KSP's physics updates. There is no separate 50 Hz timer. At normal speed the usual step is 0.02 simulated seconds. At 4× physics warp the step can grow to 0.08 seconds. The IDE displays the reciprocal of the current step, rounded to a whole number. That number describes simulation time. The number of updates you see per real second also depends on how fast KSP is running.</p>
+<p>Read the values you need each tick. Save a number like <code>const start = vessel.altitude</code> to keep a past reading. Holding a reference to <code>vessel</code> keeps showing live data.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>API</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>await wait.tick()</code></td>
+<td>Resume on the next physics step, normally about 50 steps per second.</td>
+</tr>
+<tr>
+<td><code>time.tick</code>, <code>time.delta</code></td>
+<td>Program tick count and current physics step in seconds. Use <code>delta</code> for integration.</td>
+</tr>
+<tr>
+<td><code>time.seconds</code>, <code>await wait.seconds(2)</code></td>
+<td>Elapsed simulation time while running and a two-second simulation delay.</td>
+</tr>
+<tr>
+<td><code>time.realSeconds</code>, <code>await wait.realSeconds(2)</code></td>
+<td>Elapsed wall time and a delay that resumes on a physics update.</td>
+</tr>
+<tr>
+<td><code>time.universal</code></td>
+<td>KSP universal time in seconds, useful for orbital events.</td>
+</tr>
+<tr>
+<td><code>await wait.until(() =&gt; vessel.landed)</code></td>
+<td>Test the predicate on subsequent ticks until true.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="timing-integrating-over-time">Integrating over time</h2>
+<p>Use the actual step length when accumulating quantities. This read-only example estimates how far a moving vessel travels over ten simulated seconds by adding speed times elapsed time.</p>
+<div class="snippet"><div class="file">
+<span><b>TS</b>main.ts</span>
+<button class="copy" type="button"><svg><use href="#copy"></use></svg>Copy</button></div>
+<pre tabindex="0"><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">terminal</span><span class="p">,</span><span class="w"> </span><span class="nx">time</span><span class="p">,</span><span class="w"> </span><span class="nx">vessel</span><span class="p">,</span><span class="w"> </span><span class="nx">wait</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"ksl"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">seconds</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">10</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nx">distance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nx">time</span><span class="p">.</span><span class="nx">seconds</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">end</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">dt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="nx">time</span><span class="p">.</span><span class="nx">delta</span><span class="p">,</span><span class="w"> </span><span class="nx">end</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">seconds</span><span class="p">);</span>
+<span class="w">        </span><span class="nx">distance</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">vessel</span><span class="p">.</span><span class="nx">surfaceSpeed</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">dt</span><span class="p">;</span>
+<span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="nx">wait</span><span class="p">.</span><span class="nx">tick</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">terminal</span><span class="p">.</span><span class="nx">print</span><span class="p">(</span><span class="s2">"Distance"</span><span class="p">,</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">round</span><span class="p">(</span><span class="nx">distance</span><span class="p">),</span><span class="w"> </span><span class="s2">"m"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>Always <code>await</code> in a continuous loop. A busy loop can trip the watchdog before KSP can advance physics. Returning from <code>main</code> ends the session, including steering and callbacks.</p>
+<h2 id="timing-vessel-lifetime">Vessel lifetime</h2>
+<p>Computers on one vessel share a program and draw 0.001 EC/s while unpacked, including at idle. Switching focus leaves a loaded, unpacked vessel running. Packing pauses it. Unloading the vessel, leaving the scene or losing power ends the session. Reloading a save restores the program selection, so press <strong>Play</strong> to start again.</p><aside class="related"><span>API reference</span><a href="#api-time">time ↗</a> <a href="#api-wait">wait ↗</a></aside><footer><a href="#editor"><small>← Previous</small>Editor and files</a><a href="#instruments"><small>Next →</small>Widgets and terminal</a></footer></article>
+<article id="instruments" data-title="Widgets and terminal" data-group="Programming">
+<div class="eyebrow">Programming</div><h1>Widgets and terminal</h1><p>Register widgets once, before the control loop. Value callbacks should be quick and free of side effects. Use <strong>Widget</strong> to watch them with the editor collapsed.</p>
+<div class="snippet"><div class="file">
+<span><b>TS</b>main.ts</span>
+<button class="copy" type="button"><svg><use href="#copy"></use></svg>Copy</button></div>
+<pre tabindex="0"><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">terminal</span><span class="p">,</span><span class="w"> </span><span class="nx">ui</span><span class="p">,</span><span class="w"> </span><span class="nx">vessel</span><span class="p">,</span><span class="w"> </span><span class="nx">wait</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"ksl"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">terminal</span><span class="p">.</span><span class="nx">input</span><span class="p">(</span><span class="s2">"Flight name?"</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">ui</span><span class="p">.</span><span class="nx">section</span><span class="p">(</span><span class="nx">title</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s2">"FLIGHT"</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">ui</span><span class="p">.</span><span class="nx">metric</span><span class="p">(</span><span class="s2">"Heat"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="mf">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">vessel</span><span class="p">.</span><span class="nx">heat</span><span class="p">).</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s2">"%"</span><span class="p">,</span>
+<span class="w">        </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">vessel</span><span class="p">.</span><span class="nx">heat</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0.9</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">"danger"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">"normal"</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">ui</span><span class="p">.</span><span class="nx">label</span><span class="p">(</span><span class="s2">"Body"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">vessel</span><span class="p">.</span><span class="nx">body</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">ui</span><span class="p">.</span><span class="nx">button</span><span class="p">(</span><span class="s2">"Log height"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">terminal</span><span class="p">.</span><span class="nx">print</span><span class="p">(</span><span class="nx">vessel</span><span class="p">.</span><span class="nx">altitude</span><span class="p">,</span><span class="w"> </span><span class="s2">"m ASL"</span><span class="p">));</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="kc">true</span><span class="p">)</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">wait</span><span class="p">.</span><span class="nx">tick</span><span class="p">();</span>
+<span class="p">}</span></code></pre></div>
+<h2 id="instruments-metric-colours-and-input">Metric colours and input</h2>
+<p><code>ui.metric</code> accepts a static tone or a callback returning <code>"normal"</code>, <code>"accent"</code>, <code>"info"</code>, <code>"warning"</code> or <code>"danger"</code>. Include units in the displayed value. Call <code>ui.clear()</code> before rebuilding a panel. <code>terminal.print</code> and <code>console.log</code> write to the terminal. A pending <code>terminal.input</code> consumes the next line.</p>
+<p><a href="media/widget.png"><img alt="KSL flight widget displaying live dashboard metrics on the launchpad" loading="lazy" src="media/widget.png"/></a></p><aside class="related"><span>API reference</span><a href="#api-ui">ui ↗</a> <a href="#api-terminal">terminal ↗</a></aside><footer><a href="#timing"><small>← Previous</small>Timing and physics</a><a href="#telemetry"><small>Next →</small>Vessel and orbit</a></footer></article>
+<article id="telemetry" data-title="Vessel and orbit" data-group="Programming">
+<div class="eyebrow">Programming</div><h1>Vessel and orbit</h1><p>Import <code>vessel</code> from <code>"ksl"</code>. All fields in this table are relative to <code>vessel</code>.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Units and interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code>, <code>body</code>, <code>active</code>, <code>landed</code></td>
+<td>Craft name, current body, whether the player has selected the craft, and ground state.</td>
+</tr>
+<tr>
+<td><code>latitude</code>, <code>longitude</code></td>
+<td>Degrees. North and east are positive.</td>
+</tr>
+<tr>
+<td><code>altitude</code>, <code>radarAltitude</code>, <code>clearance</code></td>
+<td>Metres above sea level, above terrain or water, and estimated gap under the lowest part collider. For a tall rocket, use <code>clearance</code> near touchdown.</td>
+</tr>
+<tr>
+<td><code>eastSpeed</code>, <code>northSpeed</code>, <code>verticalSpeed</code>, <code>surfaceSpeed</code></td>
+<td>Surface-frame m/s. Vertical speed is positive up. Surface speed is the magnitude.</td>
+</tr>
+<tr>
+<td><code>attitude.heading</code>, <code>attitude.pitch</code>, <code>attitude.bank</code></td>
+<td>Degrees clockwise from north, nose above horizon and right wing down. Heading and bank are ambiguous at vertical pitch.</td>
+</tr>
+<tr>
+<td><code>nose.east</code>, <code>nose.north</code>, <code>nose.up</code></td>
+<td>Components of the pointing unit vector, useful near vertical.</td>
+</tr>
+<tr>
+<td><code>mass</code>, <code>gravity</code>, <code>availableThrust</code></td>
+<td>Tonnes, m/s² and estimated kN from active throttleable engines. Compute thrust-to-weight as <code>vessel.availableThrust / (vessel.mass * vessel.gravity)</code>.</td>
+</tr>
+<tr>
+<td><code>charge</code>, <code>power.capacity</code>, <code>power.solar</code>, <code>power.sunElevation</code></td>
+<td>Available EC, EC capacity, panel EC/s and solar elevation in degrees.</td>
+</tr>
+<tr>
+<td><code>heat</code></td>
+<td>Highest part temperature divided by its own limit, including both skin and interior.</td>
+</tr>
+<tr>
+<td><code>crew.aboard</code>, <code>crew.capacity</code>, <code>sample</code></td>
+<td>Kerbals, seats, and the sample canister's <code>kg</code>, <code>subject</code> and <code>stored</code> fields.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="telemetry-orbital-data">Orbital data</h2>
+<p>Use <code>vessel.orbit</code> for orbital data. <code>apoapsis</code> and <code>periapsis</code> are metres above sea level. <code>period</code>, <code>timeToApoapsis</code> and <code>timeToPeriapsis</code> are seconds. Orbital <code>eastSpeed</code> and <code>northSpeed</code> are inertial. <code>state.r</code> and <code>state.v</code> are body-relative position and velocity vectors with Z north. <code>system</code> holds body parameters and epoch states. <code>phase</code> gives relative longitudes in degrees. Check <code>next?.body</code> before reading a predicted sphere-of-influence transition.</p><aside class="related"><span>API reference</span><a href="#api-vessel">vessel ↗</a></aside><footer><a href="#instruments"><small>← Previous</small>Widgets and terminal</a><a href="#controls"><small>Next →</small>Flight controls</a></footer></article>
+<article id="controls" data-title="Flight controls" data-group="Programming">
+<div class="eyebrow">Programming</div><h1>Flight controls</h1><p><strong>Stop</strong> or <strong>F8</strong> releases script control. The throttle stays at its last value. Press <strong>X</strong> to cut throttle on throttleable engines. Closing the KSL window keeps the script running. Test new controllers in a disposable sandbox flight.</p>
+<h2 id="controls-hold-a-heading">Hold a heading</h2>
+<p>This example holds the current nose direction for up to five seconds. Start in stable flight with SAS and other autopilots off. It leaves throttle and roll to the pilot and never stages.</p>
+<div class="snippet"><div class="file">
+<span><b>TS</b>main.ts</span>
+<button class="copy" type="button"><svg><use href="#copy"></use></svg>Copy</button></div>
+<pre tabindex="0"><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">autopilot</span><span class="p">,</span><span class="w"> </span><span class="nx">time</span><span class="p">,</span><span class="w"> </span><span class="nx">vessel</span><span class="p">,</span><span class="w"> </span><span class="nx">wait</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"ksl"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">heading</span><span class="p">,</span><span class="w"> </span><span class="nx">pitch</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">vessel</span><span class="p">.</span><span class="nx">attitude</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">vessel</span><span class="p">.</span><span class="nx">active</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">vessel</span><span class="p">.</span><span class="nx">landed</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">abs</span><span class="p">(</span><span class="nx">pitch</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">85</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">autopilot</span><span class="p">.</span><span class="nx">holdHeading</span><span class="p">(</span><span class="nx">heading</span><span class="p">,</span><span class="w"> </span><span class="nx">pitch</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">seconds</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">5</span><span class="p">;</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">wait</span><span class="p">.</span><span class="nx">until</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="o">!</span><span class="nx">vessel</span><span class="p">.</span><span class="nx">active</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">vessel</span><span class="p">.</span><span class="nx">landed</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">seconds</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="nx">end</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">autopilot</span><span class="p">.</span><span class="nx">disengage</span><span class="p">();</span>
+<span class="p">}</span></code></pre></div>
+<h2 id="controls-control-inputs">Control inputs</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>autopilot.holdHeading(90, 15)</code></td>
+<td>Point east, 15° above the horizon. Heading accepts 0–360°, pitch −90° to 90°. Roll stays free.</td>
+</tr>
+<tr>
+<td><code>controls.throttle = 0.4</code></td>
+<td>Command 40% throttle. The range is 0–1. Set <code>undefined</code> to release an axis.</td>
+</tr>
+<tr>
+<td><code>controls.pitch</code>, <code>controls.yaw</code>, <code>controls.roll</code></td>
+<td>Inputs from −1 to 1. Direct pitch or yaw cancels heading hold. A zero input still owns that axis.</td>
+</tr>
+<tr>
+<td><code>controls.sas</code>, <code>controls.rcs</code>, <code>controls.gear</code>, <code>controls.brakes</code></td>
+<td>Boolean commands. The properties report the script's requests.</td>
+</tr>
+<tr>
+<td><code>controls.actionGroup(1, true)</code></td>
+<td>Set a configured custom group from 1 to 10, even on an unfocused craft. Groups retain their state after exit.</td>
+</tr>
+<tr>
+<td><code>controls.chaseCamera = true</code></td>
+<td>Follow the active vessel's surface track in external view. Set false to release.</td>
+</tr>
+<tr>
+<td><code>vessel.stage()</code></td>
+<td>Activate the next stage on the active craft. Check your stage sequence first.</td>
+</tr>
+<tr>
+<td><code>vessel.decouplePort()</code></td>
+<td>Release the active vessel's single editor-attached port pair. Multiple pairs, in-flight docking and simultaneous staging are unsupported.</td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="https://github.com/TurtleBotDev/KSL/blob/main/Programs/Hover/main.ts">Hover</a> for a throttle loop and <a href="https://github.com/TurtleBotDev/KSL/blob/main/experiments/TinyDrone/overdrive/main.ts">Overdrive</a> for direct control through a flip.</p><aside class="related"><span>API reference</span><a href="#api-controls">controls ↗</a> <a href="#api-autopilot">autopilot ↗</a></aside><footer><a href="#telemetry"><small>← Previous</small>Vessel and orbit</a><a href="#fuel"><small>Next →</small>Fuel and tanks</a></footer></article>
+<article id="fuel" data-title="Fuel and tanks" data-group="Programming">
+<div class="eyebrow">Programming</div><h1>Fuel and tanks</h1><p><code>vessel.liquidFuel</code> and <code>vessel.oxidizer</code> report connected stock resource units. <code>fuel.deltaV(315)</code> estimates m/s for a single stage at 315 seconds of specific impulse. It assumes 0.9 units of LiquidFuel per 1.1 units of Oxidizer and keeps excess propellant in the final mass.</p>
+<div class="snippet"><div class="file">
+<span><b>TS</b>main.ts</span>
+<button class="copy" type="button"><svg><use href="#copy"></use></svg>Copy</button></div>
+<pre tabindex="0"><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fuel</span><span class="p">,</span><span class="w"> </span><span class="nx">terminal</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"ksl"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">tank</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fuel</span><span class="p">.</span><span class="nx">read</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">terminal</span><span class="p">.</span><span class="nx">print</span><span class="p">(</span><span class="nx">tank</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">tank</span><span class="p">.</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">tank</span><span class="p">.</span><span class="nx">position</span><span class="p">.</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">2</span><span class="p">),</span><span class="w"> </span><span class="s2">"m"</span><span class="p">,</span>
+<span class="w">            </span><span class="s2">"LF"</span><span class="p">,</span><span class="w"> </span><span class="nx">tank</span><span class="p">.</span><span class="nx">liquidFuel</span><span class="o">?</span><span class="p">.</span><span class="nx">amount</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="s2">"Ox"</span><span class="p">,</span><span class="w"> </span><span class="nx">tank</span><span class="p">.</span><span class="nx">oxidizer</span><span class="o">?</span><span class="p">.</span><span class="nx">amount</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">0</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<h2 id="fuel-transferring-propellant">Transferring propellant</h2>
+<p>A positive tank position is toward the nose from the current centre of mass. Refresh IDs after staging or docking. <code>await fuel.transfer(fromId, toId, "LiquidFuel", 1)</code> requests one unit and returns how much actually moved. Await each transfer before the next. Move <code>"Oxidizer"</code> separately. If the result is zero, check supply, tank capacity, flow settings, crossfeed and career unlocks.</p><aside class="related"><span>API reference</span><a href="#api-fuel">fuel ↗</a></aside><footer><a href="#controls"><small>← Previous</small>Flight controls</a><a href="#aerodynamics"><small>Next →</small>Aerodynamics</a></footer></article>
+<article id="aerodynamics" data-title="Aerodynamics" data-group="Programming">
+<div class="eyebrow">Programming</div><h1>Aerodynamics</h1><p>Read <code>vessel.aero</code> for the current flight. Density is in kg/m³, pressure and dynamic pressure in kPa, sound speed in m/s and forces in kN. <code>angleOfAttack</code> is in degrees and can be undefined at rest or in vacuum. <code>dragOffset</code> estimates the axial centre of drag relative to the centre of mass, in metres.</p>
+<h2 id="aerodynamics-predict-a-coast">Predict a coast</h2>
+<p>For a forecast, sample the current configuration with <code>await aero.prepare()</code>. Repeat after staging, changing gear or exposing parts. The example compares nose-first and tail-first drag, then predicts a tail-first coast to 1 km above sea level. Run it above 1 km. It sends no control commands.</p>
+<div class="snippet"><div class="file">
+<span><b>TS</b>main.ts</span>
+<button class="copy" type="button"><svg><use href="#copy"></use></svg>Copy</button></div>
+<pre tabindex="0"><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">aero</span><span class="p">,</span><span class="w"> </span><span class="nx">terminal</span><span class="p">,</span><span class="w"> </span><span class="nx">vessel</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"ksl"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">vessel</span><span class="p">.</span><span class="nx">altitude</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mf">1000</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">aero</span><span class="p">.</span><span class="nx">prepare</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">aero</span><span class="p">.</span><span class="nx">hasWings</span><span class="p">)</span><span class="w"> </span><span class="nx">terminal</span><span class="p">.</span><span class="nx">print</span><span class="p">(</span><span class="s2">"Forecast omits wing forces"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">angle</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="p">[</span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="mf">180</span><span class="p">])</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">sample</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">aero</span><span class="p">.</span><span class="nx">sample</span><span class="p">(</span><span class="nx">vessel</span><span class="p">.</span><span class="nx">altitude</span><span class="p">,</span><span class="w"> </span><span class="nx">vessel</span><span class="p">.</span><span class="nx">surfaceSpeed</span><span class="p">,</span><span class="w"> </span><span class="nx">angle</span><span class="p">);</span>
+<span class="w">        </span><span class="nx">terminal</span><span class="p">.</span><span class="nx">print</span><span class="p">(</span><span class="nx">angle</span><span class="p">,</span><span class="w"> </span><span class="s2">"deg"</span><span class="p">,</span><span class="w"> </span><span class="nx">sample</span><span class="p">.</span><span class="nx">drag</span><span class="p">.</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">2</span><span class="p">),</span><span class="w"> </span><span class="s2">"kN"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">aero</span><span class="p">.</span><span class="nx">coast</span><span class="p">({</span><span class="w"> </span><span class="nx">angleOfAttack</span><span class="o">:</span><span class="w"> </span><span class="kt">180</span><span class="p">,</span><span class="w"> </span><span class="nx">targetAltitude</span><span class="o">:</span><span class="w"> </span><span class="kt">1000</span><span class="p">,</span>
+<span class="w">                           </span><span class="nx">duration</span><span class="o">:</span><span class="w"> </span><span class="kt">600</span><span class="p">,</span><span class="w"> </span><span class="nx">step</span><span class="o">:</span><span class="w"> </span><span class="kt">0.5</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">p</span><span class="p">.</span><span class="nx">reached</span><span class="p">)</span><span class="w"> </span><span class="nx">terminal</span><span class="p">.</span><span class="nx">print</span><span class="p">(</span><span class="nx">p</span><span class="p">.</span><span class="nx">seconds</span><span class="p">,</span><span class="w"> </span><span class="s2">"s"</span><span class="p">,</span><span class="w"> </span><span class="nx">p</span><span class="p">.</span><span class="nx">latitude</span><span class="p">,</span><span class="w"> </span><span class="nx">p</span><span class="p">.</span><span class="nx">longitude</span><span class="p">);</span>
+<span class="w">    </span><span class="k">else</span><span class="w"> </span><span class="nx">terminal</span><span class="p">.</span><span class="nx">print</span><span class="p">(</span><span class="s2">"No crossing during the forecast"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<h2 id="aerodynamics-model-limits">Model limits</h2>
+<p><code>aero.coast</code> integrates gravity, body drag and lift at constant mass and incidence, with up to 1,500 steps. Use <code>liftDirection: "down"</code> to reverse vertical-plane lift or <code>initial: { eastSpeed: 200 }</code> to test a hypothetical state. The target is an altitude surface. A crossing does not establish terrain clearance. The solver omits engine burns, steering, bank, temperatures and wing forces. Compare predictions with live telemetry before relying on them. <a href="https://github.com/TurtleBotDev/KSL/blob/main/Programs/orbitalSlam/main.ts">orbitalSlam</a> is a worked example.</p><aside class="related"><span>API reference</span><a href="#api-aero">aero ↗</a></aside><footer><a href="#fuel"><small>← Previous</small>Fuel and tanks</a><a href="#warp"><small>Next →</small>Time warp</a></footer></article>
+<article id="warp" data-title="Time warp" data-group="Programming">
+<div class="eyebrow">Programming</div><h1>Time warp</h1><p>Use timed on-rails warp only during a safe coast on the active vessel. Allow time for braking and attitude changes. Keep 1× physics during manoeuvres and atmospheric flight. KSP can restrict or interrupt a request.</p>
+<div class="snippet"><div class="file">
+<span><b>TS</b>main.ts</span>
+<button class="copy" type="button"><svg><use href="#copy"></use></svg>Copy</button></div>
+<pre tabindex="0"><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">terminal</span><span class="p">,</span><span class="w"> </span><span class="nx">time</span><span class="p">,</span><span class="w"> </span><span class="nx">vessel</span><span class="p">,</span><span class="w"> </span><span class="nx">warp</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"ksl"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">vessel</span><span class="p">.</span><span class="nx">active</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">vessel</span><span class="p">.</span><span class="nx">body</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s2">"Kerbin"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">vessel</span><span class="p">.</span><span class="nx">orbit</span><span class="p">.</span><span class="nx">periapsis</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">80000</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">reached</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">warp</span><span class="p">.</span><span class="nx">forSeconds</span><span class="p">(</span><span class="mf">30</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">terminal</span><span class="p">.</span><span class="nx">print</span><span class="p">(</span><span class="nx">reached</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">"Coast complete"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">"Warp interrupted"</span><span class="p">,</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">universal</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<h2 id="warp-timed-warp-and-cancellation">Timed warp and cancellation</h2>
+<p><code>await warp.to(ut)</code> takes a future universal time. Both timed methods resume on a physics update. <code>warp.setRate(multiplier)</code> requests a supported rate in the current mode. Check <code>warp.rate</code>, <code>warp.automatic</code> and <code>warp.physics</code>. <code>warp.cancel()</code> requests 1×. A packed program cannot poll for its own exit from manual on-rails warp.</p><aside class="related"><span>API reference</span><a href="#api-warp">warp ↗</a></aside><footer><a href="#aerodynamics"><small>← Previous</small>Aerodynamics</a><a href="#separation-and-radio"><small>Next →</small>Separation and radio</a></footer></article>
+<article id="separation-and-radio" data-title="Separation and radio" data-group="Programming">
+<div class="eyebrow">Programming</div><h1>Separation and radio</h1><p>Place one computer on each stage and load both programs before launch. <code>computers.list()</code> gives each terminal's flight ID and axial position. For a two-stage stack rooted on the upper stage, choose the aft terminal. Load <a href="https://github.com/TurtleBotDev/KSL/blob/main/examples/dashboard/main.ts">dashboard</a> on the stack first. This example arms the booster and waits for <strong>manual staging</strong>. It does not ignite an engine.</p>
+<div class="snippet"><div class="file">
+<span><b>TS</b>main.ts</span>
+<button class="copy" type="button"><svg><use href="#copy"></use></svg>Copy</button></div>
+<pre tabindex="0"><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">computers</span><span class="p">,</span><span class="w"> </span><span class="nx">terminal</span><span class="p">,</span><span class="w"> </span><span class="nx">vessel</span><span class="p">,</span><span class="w"> </span><span class="nx">wait</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"ksl"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">nodes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">computers</span><span class="p">.</span><span class="nx">list</span><span class="p">().</span><span class="nx">sort</span><span class="p">((</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">position</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">b</span><span class="p">.</span><span class="nx">position</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">vessel</span><span class="p">.</span><span class="nx">active</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">nodes</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="mf">2</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">computers</span><span class="p">.</span><span class="nx">arm</span><span class="p">(</span><span class="nx">nodes</span><span class="p">[</span><span class="mf">0</span><span class="p">].</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="s2">"dashboard"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">focus</span><span class="o">:</span><span class="w"> </span><span class="kt">false</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="nx">terminal</span><span class="p">.</span><span class="nx">print</span><span class="p">(</span><span class="s2">"Armed. Separate when ready."</span><span class="p">);</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">wait</span><span class="p">.</span><span class="nx">until</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="o">!</span><span class="nx">computers</span><span class="p">.</span><span class="nx">armed</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">terminal</span><span class="p">.</span><span class="nx">print</span><span class="p">(</span><span class="s2">"Handoff complete"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The dashboard starts after detachment. Stopping the caller early cancels the handoff. <code>focus: true</code> follows the detached stage if the parent is still selected.</p>
+<h2 id="separation-and-radio-broadcast-telemetry">Broadcast telemetry</h2>
+<p>For two already separate craft, run this transmitter on one computer.</p>
+<div class="snippet"><div class="file">
+<span><b>TS</b>main.ts</span>
+<button class="copy" type="button"><svg><use href="#copy"></use></svg>Copy</button></div>
+<pre tabindex="0"><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">radio</span><span class="p">,</span><span class="w"> </span><span class="nx">vessel</span><span class="p">,</span><span class="w"> </span><span class="nx">wait</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"ksl"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="kc">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">radio</span><span class="p">.</span><span class="nx">broadcast</span><span class="p">(</span><span class="mf">42</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">height</span><span class="o">:</span><span class="w"> </span><span class="kt">vessel.altitude</span><span class="w"> </span><span class="p">});</span>
+<span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="nx">wait</span><span class="p">.</span><span class="nx">seconds</span><span class="p">(</span><span class="mf">0.1</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<h2 id="separation-and-radio-receive-a-message">Receive a message</h2>
+<p>Run this receiver on the other. The first read subscribes. A missing or stale message displays <strong>No signal</strong>.</p>
+<div class="snippet"><div class="file">
+<span><b>TS</b>main.ts</span>
+<button class="copy" type="button"><svg><use href="#copy"></use></svg>Copy</button></div>
+<pre tabindex="0"><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">radio</span><span class="p">,</span><span class="w"> </span><span class="nx">ui</span><span class="p">,</span><span class="w"> </span><span class="nx">wait</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"ksl"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"No signal"</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">ui</span><span class="p">.</span><span class="nx">metric</span><span class="p">(</span><span class="s2">"Remote altitude"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">value</span><span class="p">);</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="kc">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">packet</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">radio</span><span class="p">.</span><span class="nx">read</span><span class="o">&lt;</span><span class="p">{</span><span class="w"> </span><span class="nx">height</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="w"> </span><span class="p">}</span><span class="o">&gt;</span><span class="p">(</span><span class="mf">42</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">);</span>
+<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">packet</span><span class="o">?</span><span class="p">.</span><span class="nx">data</span><span class="o">?</span><span class="p">.</span><span class="nx">height</span><span class="p">;</span>
+<span class="w">        </span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">typeof</span><span class="w"> </span><span class="nx">h</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"number"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">Number</span><span class="p">.</span><span class="nb">isFinite</span><span class="p">(</span><span class="nx">h</span><span class="p">)</span>
+<span class="w">            </span><span class="o">?</span><span class="w"> </span><span class="nx">h</span><span class="p">.</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s2">" m"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">"No signal"</span><span class="p">;</span>
+<span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="nx">wait</span><span class="p">.</span><span class="nx">tick</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<ul>
+<li>Radio is local to the game. Both vessels need power, running programs and unpacked physics at the same celestial body. Messages appear from the next tick.</li>
+<li>Ports range from 1 to 65,535. A payload can contain up to 512 JSON characters. Use up to eight outgoing ports per tick and eight receive subscriptions. The latest sample wins.</li>
+<li><code>radio.read&lt;T&gt;(port, maxAge)</code> returns <code>{ from, age, data }</code> or <code>undefined</code>. Maximum age defaults to 0.25 seconds and can be set up to 2 seconds. Validate incoming values before using them to fly.</li>
+<li><code>vessel.physicsRange(km)</code> can extend that craft's flight physics range up to 250 km. Large distances can introduce jitter. Zero or program stop restores the previous ranges. Use only one range manager at a time.</li>
+</ul><aside class="related"><span>API reference</span><a href="#api-computers">computers ↗</a> <a href="#api-radio">radio ↗</a></aside><footer><a href="#warp"><small>← Previous</small>Time warp</a><a href="#robotics"><small>Next →</small>Robotics and extensions</a></footer></article>
+<article id="robotics" data-title="Robotics and extensions" data-group="Programming">
+<div class="eyebrow">Programming</div><h1>Robotics and extensions</h1><p>For Breaking Ground hinges and rotation servos, <code>robotics.servos()</code> reports IDs, angles, limits, speed, lock state and location relative to the centre of mass. Positive <code>axial</code> is toward the nose and positive <code>lateral</code> is to the right. Pass an unlocked servo's ID to <code>robotics.rotate(id, degrees, speed)</code>. Respect <code>min</code>, <code>max</code>, <code>minSpeed</code> and <code>maxSpeed</code>. Speed is in degrees per second. Command at most 16 distinct servos per tick.</p>
+<h2 id="robotics-propellers">Propellers</h2>
+<p>For electric propellers, <code>controls.propeller(rpm, degrees, torquePercent)</code> sets a 0–460 RPM limit, blade pitch from −60° to 60° and torque from 0–100% (default 100%). Read <code>vessel.propeller</code> for rotor and blade counts, RPM, pitch, incidence and signed axial thrust in kN.</p>
+<h2 id="robotics-plugin-telemetry">Plugin telemetry</h2>
+<p>Other C# plugins can register numeric telemetry on the game thread with <code>KSL.Telemetry.Register("mod.name", vessel =&gt; ...)</code>. Read it with <code>extra["mod.name"]</code>, handle <code>undefined</code> when unavailable and unregister the provider on removal.</p><aside class="related"><span>API reference</span><a href="#api-robotics">robotics ↗</a> <a href="#api-extra">extra ↗</a></aside><footer><a href="#separation-and-radio"><small>← Previous</small>Separation and radio</a><a href="#reference"><small>Next →</small>API reference</a></footer></article>
+<article id="reference" data-title="API reference" data-group="Reference">
+<div class="eyebrow">Reference</div><h1>API reference</h1><p>Look up a field, method or return type. Select an entry for its TypeScript signature. Use the search box above to jump straight to a symbol from any page.</p>
+<p><a href="https://github.com/TurtleBotDev/KSL/blob/main/Programs/ksl.d.ts">View ksl.d.ts</a> · <a href="https://github.com/TurtleBotDev/KSL/blob/main/docs/API.md">Open the API guide on GitHub</a></p>
+<div class="filter"><input aria-label="Filter API reference" autocomplete="off" id="filter" placeholder="Filter by name or type…" type="search"/><span aria-live="polite" id="count"></span></div><section class="namespace"><h2 id="api-time">time</h2><a href="#timing">Timing and physics →</a><details class="symbol" id="time.universal"><summary><code>time.universal</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#time.universal">Permalink</a> · <a href="#timing">Read guide</a></div></details><details class="symbol" id="time.tick"><summary><code>time.tick</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#time.tick">Permalink</a> · <a href="#timing">Read guide</a></div></details><details class="symbol" id="time.seconds"><summary><code>time.seconds</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#time.seconds">Permalink</a> · <a href="#timing">Read guide</a></div></details><details class="symbol" id="time.realSeconds"><summary><code>time.realSeconds</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#time.realSeconds">Permalink</a> · <a href="#timing">Read guide</a></div></details><details class="symbol" id="time.delta"><summary><code>time.delta</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#time.delta">Permalink</a> · <a href="#timing">Read guide</a></div></details></section><section class="namespace"><h2 id="api-wait">wait</h2><a href="#timing">Timing and physics →</a><details class="symbol" id="wait.tick"><summary><code>wait.tick()</code>
+                <small>method</small></summary><div><pre><code>() =&gt; Promise&lt;void&gt;</code></pre>
+
+                <a href="#wait.tick">Permalink</a> · <a href="#timing">Read guide</a></div></details><details class="symbol" id="wait.seconds"><summary><code>wait.seconds()</code>
+                <small>method</small></summary><div><pre><code>(duration: number) =&gt; Promise&lt;void&gt;</code></pre>
+
+                <a href="#wait.seconds">Permalink</a> · <a href="#timing">Read guide</a></div></details><details class="symbol" id="wait.realSeconds"><summary><code>wait.realSeconds()</code>
+                <small>method</small></summary><div><pre><code>(duration: number) =&gt; Promise&lt;void&gt;</code></pre>
+
+                <a href="#wait.realSeconds">Permalink</a> · <a href="#timing">Read guide</a></div></details><details class="symbol" id="wait.until"><summary><code>wait.until()</code>
+                <small>method</small></summary><div><pre><code>(predicate: () =&gt; boolean) =&gt; Promise&lt;void&gt;</code></pre>
+
+                <a href="#wait.until">Permalink</a> · <a href="#timing">Read guide</a></div></details></section><section class="namespace"><h2 id="api-ui">ui</h2><a href="#instruments">Widgets and terminal →</a><details class="symbol" id="ui.section"><summary><code>ui.section()</code>
+                <small>method</small></summary><div><pre><code>(title: string) =&gt; void</code></pre>
+                <p>Compact group header in the flight widget and editor instruments.</p>
+                <a href="#ui.section">Permalink</a> · <a href="#instruments">Read guide</a></div></details><details class="symbol" id="ui.metric"><summary><code>ui.metric()</code>
+                <small>method</small></summary><div><pre><code>(title: string, value: () =&gt; unknown, tone?: MetricTone | (() =&gt; MetricTone)) =&gt; void</code></pre>
+                <p>Two-column instrument. The script supplies the units and optional tone.</p>
+                <a href="#ui.metric">Permalink</a> · <a href="#instruments">Read guide</a></div></details><details class="symbol" id="ui.label"><summary><code>ui.label()</code>
+                <small>method</small></summary><div><pre><code>(title: string, value?: () =&gt; unknown) =&gt; void</code></pre>
+
+                <a href="#ui.label">Permalink</a> · <a href="#instruments">Read guide</a></div></details><details class="symbol" id="ui.button"><summary><code>ui.button()</code>
+                <small>method</small></summary><div><pre><code>(title: string, clicked: () =&gt; void) =&gt; void</code></pre>
+
+                <a href="#ui.button">Permalink</a> · <a href="#instruments">Read guide</a></div></details><details class="symbol" id="ui.clear"><summary><code>ui.clear()</code>
+                <small>method</small></summary><div><pre><code>() =&gt; void</code></pre>
+
+                <a href="#ui.clear">Permalink</a> · <a href="#instruments">Read guide</a></div></details></section><section class="namespace"><h2 id="api-terminal">terminal</h2><a href="#instruments">Widgets and terminal →</a><details class="symbol" id="terminal.print"><summary><code>terminal.print()</code>
+                <small>method</small></summary><div><pre><code>(...args: unknown[]) =&gt; void</code></pre>
+
+                <a href="#terminal.print">Permalink</a> · <a href="#instruments">Read guide</a></div></details><details class="symbol" id="terminal.input"><summary><code>terminal.input()</code>
+                <small>method</small></summary><div><pre><code>(prompt?: string) =&gt; Promise&lt;string&gt;</code></pre>
+
+                <a href="#terminal.input">Permalink</a> · <a href="#instruments">Read guide</a></div></details></section><section class="namespace"><h2 id="api-vessel">vessel</h2><a href="#telemetry">Vessel and orbit →</a><details class="symbol" id="vessel.name"><summary><code>vessel.name</code>
+                <small>field</small></summary><div><pre><code>string</code></pre>
+
+                <a href="#vessel.name">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.nose"><summary><code>vessel.nose</code>
+                <small>field</small></summary><div><pre><code>Readonly&lt;{ east: number; north: number; up: number; }&gt;</code></pre>
+                <p>Unit pointing vector relative to local east, north and up.</p>
+                <a href="#vessel.nose">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.nose.east"><summary><code>vessel.nose.east</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.nose.east">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.nose.north"><summary><code>vessel.nose.north</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.nose.north">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.nose.up"><summary><code>vessel.nose.up</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.nose.up">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.attitude"><summary><code>vessel.attitude</code>
+                <small>field</small></summary><div><pre><code>Readonly&lt;{ heading: number; pitch: number; bank: number; }&gt;</code></pre>
+                <p>Degrees in the surface frame. Heading clockwise from north, pitch up, bank right wing down. Heading and bank are singular at vertical pitch.</p>
+                <a href="#vessel.attitude">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.attitude.heading"><summary><code>vessel.attitude.heading</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.attitude.heading">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.attitude.pitch"><summary><code>vessel.attitude.pitch</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.attitude.pitch">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.attitude.bank"><summary><code>vessel.attitude.bank</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.attitude.bank">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.crew"><summary><code>vessel.crew</code>
+                <small>field</small></summary><div><pre><code>Readonly&lt;{ aboard: number; capacity: number; }&gt;</code></pre>
+                <p>Kerbals aboard, including passengers, and the combined seat capacity of this vessel.</p>
+                <a href="#vessel.crew">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.crew.aboard"><summary><code>vessel.crew.aboard</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.crew.aboard">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.crew.capacity"><summary><code>vessel.crew.capacity</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.crew.capacity">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.aero"><summary><code>vessel.aero</code>
+                <small>field</small></summary><div><pre><code>Readonly&lt;Atmosphere &amp; { angleOfAttack?: number; dragOffset: number; }&gt;</code></pre>
+
+                <a href="#vessel.aero">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.aero.airDensity"><summary><code>vessel.aero.airDensity</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+                <p>kg/m³, kPa, m/s, Mach and kPa respectively.</p>
+                <a href="#vessel.aero.airDensity">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.aero.pressure"><summary><code>vessel.aero.pressure</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.aero.pressure">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.aero.speedOfSound"><summary><code>vessel.aero.speedOfSound</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.aero.speedOfSound">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.aero.mach"><summary><code>vessel.aero.mach</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.aero.mach">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.aero.dynamicPressure"><summary><code>vessel.aero.dynamicPressure</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.aero.dynamicPressure">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.aero.drag"><summary><code>vessel.aero.drag</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+                <p>Forces in kN. Predicted lift is signed in the pitch plane.</p>
+                <a href="#vessel.aero.drag">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.aero.lift"><summary><code>vessel.aero.lift</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.aero.lift">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.aero.angleOfAttack"><summary><code>vessel.aero.angleOfAttack</code>
+                <small>field</small></summary><div><pre><code>number | undefined</code></pre>
+
+                <a href="#vessel.aero.angleOfAttack">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.aero.dragOffset"><summary><code>vessel.aero.dragOffset</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.aero.dragOffset">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.heat"><summary><code>vessel.heat</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+                <p>Highest fraction of any part’s skin or internal temperature limit.</p>
+                <a href="#vessel.heat">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.body"><summary><code>vessel.body</code>
+                <small>field</small></summary><div><pre><code>string</code></pre>
+
+                <a href="#vessel.body">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.sample"><summary><code>vessel.sample</code>
+                <small>field</small></summary><div><pre><code>Readonly&lt;{ kg: number; subject: string; stored: boolean; }&gt;</code></pre>
+                <p>Sealed mass, KSP subject ID and presence of the matching science record.</p>
+                <a href="#vessel.sample">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.sample.kg"><summary><code>vessel.sample.kg</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.sample.kg">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.sample.subject"><summary><code>vessel.sample.subject</code>
+                <small>field</small></summary><div><pre><code>string</code></pre>
+
+                <a href="#vessel.sample.subject">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.sample.stored"><summary><code>vessel.sample.stored</code>
+                <small>field</small></summary><div><pre><code>boolean</code></pre>
+
+                <a href="#vessel.sample.stored">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.gravity"><summary><code>vessel.gravity</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+                <p>Local gravity in m/s², and estimated available thrust in kN from active throttleable engines.</p>
+                <a href="#vessel.gravity">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.availableThrust"><summary><code>vessel.availableThrust</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.availableThrust">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.clearance"><summary><code>vessel.clearance</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+                <p>Estimated ground clearance below the lowest part collider, metres.</p>
+                <a href="#vessel.clearance">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.eastSpeed"><summary><code>vessel.eastSpeed</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.eastSpeed">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.northSpeed"><summary><code>vessel.northSpeed</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.northSpeed">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.active"><summary><code>vessel.active</code>
+                <small>field</small></summary><div><pre><code>boolean</code></pre>
+
+                <a href="#vessel.active">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.landed"><summary><code>vessel.landed</code>
+                <small>field</small></summary><div><pre><code>boolean</code></pre>
+
+                <a href="#vessel.landed">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.altitude"><summary><code>vessel.altitude</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+                <p>Metres above sea level.</p>
+                <a href="#vessel.altitude">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.radarAltitude"><summary><code>vessel.radarAltitude</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+                <p>Height in metres over terrain or water.</p>
+                <a href="#vessel.radarAltitude">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.verticalSpeed"><summary><code>vessel.verticalSpeed</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+                <p>Metres per second, positive up.</p>
+                <a href="#vessel.verticalSpeed">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.surfaceSpeed"><summary><code>vessel.surfaceSpeed</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.surfaceSpeed">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.mass"><summary><code>vessel.mass</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+                <p>Tonnes.</p>
+                <a href="#vessel.mass">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.power"><summary><code>vessel.power</code>
+                <small>field</small></summary><div><pre><code>Readonly&lt;{ solar: number; capacity: number; sunElevation: number; }&gt;</code></pre>
+                <p>Panel output in EC/s, EC capacity and sun elevation in degrees.</p>
+                <a href="#vessel.power">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.power.solar"><summary><code>vessel.power.solar</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.power.solar">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.power.capacity"><summary><code>vessel.power.capacity</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.power.capacity">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.power.sunElevation"><summary><code>vessel.power.sunElevation</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.power.sunElevation">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.propeller"><summary><code>vessel.propeller</code>
+                <small>field</small></summary><div><pre><code>Readonly&lt;{ rotors: number; blades: number; rpm: number; pitch: number; angleOfAttack: number; thrust: number; }&gt;</code></pre>
+                <p>Mean magnitudes across stock electric propellers. Axial force in kN is signed.</p>
+                <a href="#vessel.propeller">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.propeller.rotors"><summary><code>vessel.propeller.rotors</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.propeller.rotors">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.propeller.blades"><summary><code>vessel.propeller.blades</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.propeller.blades">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.propeller.rpm"><summary><code>vessel.propeller.rpm</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.propeller.rpm">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.propeller.pitch"><summary><code>vessel.propeller.pitch</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.propeller.pitch">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.propeller.angleOfAttack"><summary><code>vessel.propeller.angleOfAttack</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.propeller.angleOfAttack">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.propeller.thrust"><summary><code>vessel.propeller.thrust</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.propeller.thrust">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.charge"><summary><code>vessel.charge</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+                <p>Available ElectricCharge in EC.</p>
+                <a href="#vessel.charge">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.liquidFuel"><summary><code>vessel.liquidFuel</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+                <p>Connected stock resources in KSP units.</p>
+                <a href="#vessel.liquidFuel">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.oxidizer"><summary><code>vessel.oxidizer</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.oxidizer">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.latitude"><summary><code>vessel.latitude</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.latitude">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.longitude"><summary><code>vessel.longitude</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.longitude">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit"><summary><code>vessel.orbit</code>
+                <small>field</small></summary><div><pre><code>Readonly&lt;{ apoapsis: number; periapsis: number; timeToApoapsis: number; timeToPeriapsis: number; period: number; eastSpeed: number; northSpeed: number; phase: Readonly&lt;Record&lt;string, number | undefined&gt;&gt;; state: OrbitState; system: Readonly&lt;Record&lt;string, { mu: number; radius: number; parent?: string; soi?: number; epoch?: OrbitState; }&gt;&gt;; next?: Readonly&lt;{ body: string; seconds: number; periapsis: number; apoapsis: number; }&gt;; }&gt;</code></pre>
+
+                <a href="#vessel.orbit">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.apoapsis"><summary><code>vessel.orbit.apoapsis</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.orbit.apoapsis">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.periapsis"><summary><code>vessel.orbit.periapsis</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.orbit.periapsis">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.timeToApoapsis"><summary><code>vessel.orbit.timeToApoapsis</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.orbit.timeToApoapsis">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.timeToPeriapsis"><summary><code>vessel.orbit.timeToPeriapsis</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.orbit.timeToPeriapsis">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.period"><summary><code>vessel.orbit.period</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.orbit.period">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.eastSpeed"><summary><code>vessel.orbit.eastSpeed</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+                <p>Inertial horizontal components in the local frame, m/s.</p>
+                <a href="#vessel.orbit.eastSpeed">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.northSpeed"><summary><code>vessel.orbit.northSpeed</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.orbit.northSpeed">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.phase"><summary><code>vessel.orbit.phase</code>
+                <small>field</small></summary><div><pre><code>Readonly&lt;Record&lt;string, number | undefined&gt;&gt;</code></pre>
+                <p>Equatorial longitude differences in degrees east, keyed by parent or moon name.</p>
+                <a href="#vessel.orbit.phase">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.state"><summary><code>vessel.orbit.state</code>
+                <small>field</small></summary><div><pre><code>OrbitState</code></pre>
+
+                <a href="#vessel.orbit.state">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.state.r"><summary><code>vessel.orbit.state.r</code>
+                <small>field</small></summary><div><pre><code>readonly [number, number, number]</code></pre>
+                <p>Inertial position (m) and velocity (m/s) about the parent. Z points north.</p>
+                <a href="#vessel.orbit.state.r">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.state.v"><summary><code>vessel.orbit.state.v</code>
+                <small>field</small></summary><div><pre><code>readonly [number, number, number]</code></pre>
+
+                <a href="#vessel.orbit.state.v">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.system"><summary><code>vessel.orbit.system</code>
+                <small>field</small></summary><div><pre><code>Readonly&lt;Record&lt;string, { mu: number; radius: number; parent?: string; soi?: number; epoch?: OrbitState; }&gt;&gt;</code></pre>
+                <p>Initial osculating states at UT zero. The central star has no parent.</p>
+                <a href="#vessel.orbit.system">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.next"><summary><code>vessel.orbit.next</code>
+                <small>field</small></summary><div><pre><code>Readonly&lt;{ body: string; seconds: number; periapsis: number; apoapsis: number; }&gt; | undefined</code></pre>
+                <p>KSP&#x27;s next sphere-of-influence crossing, when available. Apsides in metres ASL.</p>
+                <a href="#vessel.orbit.next">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.next.body"><summary><code>vessel.orbit.next.body</code>
+                <small>field</small></summary><div><pre><code>string</code></pre>
+
+                <a href="#vessel.orbit.next.body">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.next.seconds"><summary><code>vessel.orbit.next.seconds</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.orbit.next.seconds">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.next.periapsis"><summary><code>vessel.orbit.next.periapsis</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.orbit.next.periapsis">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.orbit.next.apoapsis"><summary><code>vessel.orbit.next.apoapsis</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#vessel.orbit.next.apoapsis">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.stage"><summary><code>vessel.stage()</code>
+                <small>method</small></summary><div><pre><code>() =&gt; void</code></pre>
+                <p>Activates the next stage. Only available on the active craft.</p>
+                <a href="#vessel.stage">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.decouplePort"><summary><code>vessel.decouplePort()</code>
+                <small>method</small></summary><div><pre><code>() =&gt; void</code></pre>
+                <p>Release the sole pair of pre-attached docking ports on the active vessel.</p>
+                <a href="#vessel.decouplePort">Permalink</a> · <a href="#telemetry">Read guide</a></div></details><details class="symbol" id="vessel.physicsRange"><summary><code>vessel.physicsRange()</code>
+                <small>method</small></summary><div><pre><code>(km: number) =&gt; void</code></pre>
+                <p>Increase this vessel&#x27;s in-flight physics radius in km (0–250). Zero or program stop restores the prior settings.</p>
+                <a href="#vessel.physicsRange">Permalink</a> · <a href="#telemetry">Read guide</a></div></details></section><section class="namespace"><h2 id="api-controls">controls</h2><a href="#controls">Flight controls →</a><details class="symbol" id="controls.propeller"><summary><code>controls.propeller()</code>
+                <small>method</small></summary><div><pre><code>(rpm: number, degrees: number, torquePercent?: number) =&gt; void</code></pre>
+                <p>Coordinated electric rotor speed limit (0..460 rpm), deployed blade pitch (-60..60 degrees), torque limit (0..100%).</p>
+                <a href="#controls.propeller">Permalink</a> · <a href="#controls">Read guide</a></div></details><details class="symbol" id="controls.throttle"><summary><code>controls.throttle</code>
+                <small>field</small></summary><div><pre><code>number | undefined</code></pre>
+                <p>0 through 1.</p>
+                <a href="#controls.throttle">Permalink</a> · <a href="#controls">Read guide</a></div></details><details class="symbol" id="controls.pitch"><summary><code>controls.pitch</code>
+                <small>field</small></summary><div><pre><code>number | undefined</code></pre>
+                <p>-1 through 1. Direct pitch or yaw cancels holdHeading.</p>
+                <a href="#controls.pitch">Permalink</a> · <a href="#controls">Read guide</a></div></details><details class="symbol" id="controls.yaw"><summary><code>controls.yaw</code>
+                <small>field</small></summary><div><pre><code>number | undefined</code></pre>
+
+                <a href="#controls.yaw">Permalink</a> · <a href="#controls">Read guide</a></div></details><details class="symbol" id="controls.roll"><summary><code>controls.roll</code>
+                <small>field</small></summary><div><pre><code>number | undefined</code></pre>
+
+                <a href="#controls.roll">Permalink</a> · <a href="#controls">Read guide</a></div></details><details class="symbol" id="controls.sas"><summary><code>controls.sas</code>
+                <small>field</small></summary><div><pre><code>boolean | undefined</code></pre>
+
+                <a href="#controls.sas">Permalink</a> · <a href="#controls">Read guide</a></div></details><details class="symbol" id="controls.rcs"><summary><code>controls.rcs</code>
+                <small>field</small></summary><div><pre><code>boolean | undefined</code></pre>
+
+                <a href="#controls.rcs">Permalink</a> · <a href="#controls">Read guide</a></div></details><details class="symbol" id="controls.gear"><summary><code>controls.gear</code>
+                <small>field</small></summary><div><pre><code>boolean | undefined</code></pre>
+
+                <a href="#controls.gear">Permalink</a> · <a href="#controls">Read guide</a></div></details><details class="symbol" id="controls.brakes"><summary><code>controls.brakes</code>
+                <small>field</small></summary><div><pre><code>boolean | undefined</code></pre>
+
+                <a href="#controls.brakes">Permalink</a> · <a href="#controls">Read guide</a></div></details><details class="symbol" id="controls.chaseCamera"><summary><code>controls.chaseCamera</code>
+                <small>field</small></summary><div><pre><code>boolean | undefined</code></pre>
+                <p>Follow surface travel in external view. Set false to release the camera.</p>
+                <a href="#controls.chaseCamera">Permalink</a> · <a href="#controls">Read guide</a></div></details><details class="symbol" id="controls.actionGroup"><summary><code>controls.actionGroup()</code>
+                <small>method</small></summary><div><pre><code>(number: number, on: boolean) =&gt; void</code></pre>
+                <p>Command a numbered KSP action group (1–10) on this vessel, including during background flight.</p>
+                <a href="#controls.actionGroup">Permalink</a> · <a href="#controls">Read guide</a></div></details></section><section class="namespace"><h2 id="api-autopilot">autopilot</h2><a href="#controls">Flight controls →</a><details class="symbol" id="autopilot.holdHeading"><summary><code>autopilot.holdHeading()</code>
+                <small>method</small></summary><div><pre><code>(heading: number, pitch: number) =&gt; void</code></pre>
+                <p>Heading clockwise from north, pitch above horizon, both in degrees. Leaves roll free.</p>
+                <a href="#autopilot.holdHeading">Permalink</a> · <a href="#controls">Read guide</a></div></details><details class="symbol" id="autopilot.disengage"><summary><code>autopilot.disengage()</code>
+                <small>method</small></summary><div><pre><code>() =&gt; void</code></pre>
+
+                <a href="#autopilot.disengage">Permalink</a> · <a href="#controls">Read guide</a></div></details></section><section class="namespace"><h2 id="api-fuel">fuel</h2><a href="#fuel">Fuel and tanks →</a><details class="symbol" id="fuel.deltaV"><summary><code>fuel.deltaV()</code>
+                <small>method</small></summary><div><pre><code>(ispSeconds: number) =&gt; number</code></pre>
+                <p>Ideal m/s from connected stock LF/Ox at 0.9:1.1, using the supplied Isp in seconds. Single stage.</p>
+                <a href="#fuel.deltaV">Permalink</a> · <a href="#fuel">Read guide</a></div></details><details class="symbol" id="fuel.read"><summary><code>fuel.read()</code>
+                <small>method</small></summary><div><pre><code>() =&gt; Promise&lt;readonly Tank[]&gt;</code></pre>
+                <p>Snapshot from the next physics tick. Units are KSP resource units.</p>
+                <a href="#fuel.read">Permalink</a> · <a href="#fuel">Read guide</a></div></details><details class="symbol" id="fuel.transfer"><summary><code>fuel.transfer()</code>
+                <small>method</small></summary><div><pre><code>(from: number, to: number, resource: &quot;LiquidFuel&quot; | &quot;Oxidizer&quot;, units: number) =&gt; Promise&lt;number&gt;</code></pre>
+                <p>Moves up to the requested units once. Resolves to the actual amount moved, zero when blocked.</p>
+                <a href="#fuel.transfer">Permalink</a> · <a href="#fuel">Read guide</a></div></details></section><section class="namespace"><h2 id="api-aero">aero</h2><a href="#aerodynamics">Aerodynamics →</a><details class="symbol" id="aero.prepare"><summary><code>aero.prepare()</code>
+                <small>method</small></summary><div><pre><code>() =&gt; Promise&lt;void&gt;</code></pre>
+                <p>Resample stock drag cubes after changing staging, gear or configuration.</p>
+                <a href="#aero.prepare">Permalink</a> · <a href="#aerodynamics">Read guide</a></div></details><details class="symbol" id="aero.hasWings"><summary><code>aero.hasWings</code>
+                <small>field</small></summary><div><pre><code>boolean | undefined</code></pre>
+                <p>True when wings are present. Predictions model body forces only.</p>
+                <a href="#aero.hasWings">Permalink</a> · <a href="#aerodynamics">Read guide</a></div></details><details class="symbol" id="aero.sample"><summary><code>aero.sample()</code>
+                <small>method</small></summary><div><pre><code>(altitude: number, speed: number, angleOfAttack: number) =&gt; Atmosphere &amp; { dragArea: number; }</code></pre>
+                <p>Metres ASL, m/s, degrees from nose first (0) to tail first (180).</p>
+                <a href="#aero.sample">Permalink</a> · <a href="#aerodynamics">Read guide</a></div></details><details class="symbol" id="aero.coast"><summary><code>aero.coast()</code>
+                <small>method</small></summary><div><pre><code>(options?: { angleOfAttack?: number; liftDirection?: &quot;up&quot; | &quot;down&quot;; targetAltitude?: number; duration?: number; step?: number; initial?: Partial&lt;{ altitude: number; latitude: number; longitude: number; eastSpeed: number; northSpeed: number; verticalSpeed: number; mass: number; }&gt;; }) =&gt; { seconds: number; altitude: number; latitude: number; longitude: number; eastSpeed: number; northSpeed: number; verticalSpeed: number; reached: boolean; }</code></pre>
+                <p>Unpowered fixed-incidence forecast in seconds. Up to 1500 midpoint steps.</p>
+                <a href="#aero.coast">Permalink</a> · <a href="#aerodynamics">Read guide</a></div></details></section><section class="namespace"><h2 id="api-warp">warp</h2><a href="#warp">Time warp →</a><details class="symbol" id="warp.rate"><summary><code>warp.rate</code>
+                <small>field</small></summary><div><pre><code>number</code></pre>
+
+                <a href="#warp.rate">Permalink</a> · <a href="#warp">Read guide</a></div></details><details class="symbol" id="warp.physics"><summary><code>warp.physics</code>
+                <small>field</small></summary><div><pre><code>boolean</code></pre>
+
+                <a href="#warp.physics">Permalink</a> · <a href="#warp">Read guide</a></div></details><details class="symbol" id="warp.automatic"><summary><code>warp.automatic</code>
+                <small>field</small></summary><div><pre><code>boolean</code></pre>
+
+                <a href="#warp.automatic">Permalink</a> · <a href="#warp">Read guide</a></div></details><details class="symbol" id="warp.setRate"><summary><code>warp.setRate()</code>
+                <small>method</small></summary><div><pre><code>(multiplier: number) =&gt; void</code></pre>
+
+                <a href="#warp.setRate">Permalink</a> · <a href="#warp">Read guide</a></div></details><details class="symbol" id="warp.cancel"><summary><code>warp.cancel()</code>
+                <small>method</small></summary><div><pre><code>() =&gt; void</code></pre>
+
+                <a href="#warp.cancel">Permalink</a> · <a href="#warp">Read guide</a></div></details><details class="symbol" id="warp.to"><summary><code>warp.to()</code>
+                <small>method</small></summary><div><pre><code>(universalTime: number) =&gt; Promise&lt;boolean&gt;</code></pre>
+                <p>Resume at next physics update. False if stopped short.</p>
+                <a href="#warp.to">Permalink</a> · <a href="#warp">Read guide</a></div></details><details class="symbol" id="warp.forSeconds"><summary><code>warp.forSeconds()</code>
+                <small>method</small></summary><div><pre><code>(seconds: number) =&gt; Promise&lt;boolean&gt;</code></pre>
+
+                <a href="#warp.forSeconds">Permalink</a> · <a href="#warp">Read guide</a></div></details></section><section class="namespace"><h2 id="api-computers">computers</h2><a href="#separation-and-radio">Separation and radio →</a><details class="symbol" id="computers.list"><summary><code>computers.list()</code>
+                <small>method</small></summary><div><pre><code>() =&gt; { id: number; position: number; altitude: number; latitude: number; longitude: number; rightEast: number; rightNorth: number; }[]</code></pre>
+                <p>Physical terminals on this vessel. Axial distance from CoM in metres, positive towards the nose.</p>
+                <a href="#computers.list">Permalink</a> · <a href="#separation-and-radio">Read guide</a></div></details><details class="symbol" id="computers.arm"><summary><code>computers.arm()</code>
+                <small>method</small></summary><div><pre><code>(id: number, program: string, options?: { focus?: boolean; }) =&gt; Promise&lt;void&gt;</code></pre>
+                <p>Prepare a loaded program on one terminal. Keep the caller running until the vessels separate. Optional focus follows the detached vessel if the original craft is still selected.</p>
+                <a href="#computers.arm">Permalink</a> · <a href="#separation-and-radio">Read guide</a></div></details><details class="symbol" id="computers.armed"><summary><code>computers.armed</code>
+                <small>field</small></summary><div><pre><code>boolean</code></pre>
+
+                <a href="#computers.armed">Permalink</a> · <a href="#separation-and-radio">Read guide</a></div></details></section><section class="namespace"><h2 id="api-radio">radio</h2><a href="#separation-and-radio">Separation and radio →</a><details class="symbol" id="radio.broadcast"><summary><code>radio.broadcast()</code>
+                <small>method</small></summary><div><pre><code>(port: number, data: unknown) =&gt; void</code></pre>
+                <p>Local in-game broadcast on port 1..65535, up to 512 JSON characters.</p>
+                <a href="#radio.broadcast">Permalink</a> · <a href="#separation-and-radio">Read guide</a></div></details><details class="symbol" id="radio.read"><summary><code>radio.read()</code>
+                <small>method</small></summary><div><pre><code>&lt;T = unknown&gt;(port: number, maxAge?: number) =&gt; { from: number; age: number; data: T; } | undefined</code></pre>
+                <p>Subscribes on first call. Latest sample from another loaded vessel, available from next tick. Age in seconds, default .25, max 2.</p>
+                <a href="#radio.read">Permalink</a> · <a href="#separation-and-radio">Read guide</a></div></details></section><section class="namespace"><h2 id="api-robotics">robotics</h2><a href="#robotics">Robotics and extensions →</a><details class="symbol" id="robotics.servos"><summary><code>robotics.servos()</code>
+                <small>method</small></summary><div><pre><code>() =&gt; Readonly&lt;{ id: number; kind: &quot;rotation&quot; | &quot;hinge&quot;; axial: number; lateral: number; position: number; target: number; min: number; max: number; speed: number; minSpeed: number; maxSpeed: number; locked: boolean; }&gt;[]</code></pre>
+                <p>Breaking Ground rotators and hinges. Angles in degrees, rates in degrees/s. Axial and lateral positions in metres from CoM, positive toward nose and right.</p>
+                <a href="#robotics.servos">Permalink</a> · <a href="#robotics">Read guide</a></div></details><details class="symbol" id="robotics.rotate"><summary><code>robotics.rotate()</code>
+                <small>method</small></summary><div><pre><code>(id: number, degrees: number, speed?: number) =&gt; void</code></pre>
+
+                <a href="#robotics.rotate">Permalink</a> · <a href="#robotics">Read guide</a></div></details></section><section class="namespace"><h2 id="api-extra">extra</h2><a href="#robotics">Robotics and extensions →</a><details class="symbol" id="extra"><summary><code>extra</code>
+                <small>field</small></summary><div><pre><code>Readonly&lt;Record&lt;string, number | undefined&gt;&gt;</code></pre>
+                <p>Named numeric telemetry provided by other KSP plugins.</p>
+                <a href="#extra">Permalink</a> · <a href="#robotics">Read guide</a></div></details></section><footer><a href="#robotics"><small>← Previous</small>Robotics and extensions</a><a href="#examples"><small>Next →</small>Flight examples</a></footer></article>
+<article id="examples" data-title="Flight examples" data-group="Reference">
+<div class="eyebrow">Reference</div><h1>Flight examples</h1><h2 id="examples-read-only-instruments">Read-only instruments</h2>
+<p><a href="https://github.com/TurtleBotDev/KSL/blob/main/examples/dashboard/main.ts">Dashboard</a> shows altitude, speed and fuel without changing the controls. <a href="#drone">Tiny Drone</a> is a full flight controller for its own craft.</p>
+<h2 id="examples-launch-and-landing">Launch and landing</h2>
+<p>Use a disposable test flight at normal time with a controllable upright liquid rocket, fuel, steering authority and enough thrust to climb. Disable other autopilots. Neither program compensates for a missing engine, extreme tilt, delayed engine ignition or high-speed atmospheric entry.</p>
+<ul>
+<li><a href="https://github.com/TurtleBotDev/KSL/blob/main/Programs/Hover/main.ts">Hover</a> targets the radar altitude in its first constant. Play on the ground arms a Launch button which stages once. In flight it takes control without staging.</li>
+<li><a href="https://github.com/TurtleBotDev/KSL/blob/main/Programs/hoverslam/main.ts">hoverslam</a> targets the stock Kerbin KSC pad. Start airborne nearby, engines already active. It cancels warp, releases SAS, deploys gear below 250 m, predicts the braking point and coasts at zero throttle until it needs to burn. Significant sideways drift can require an earlier burn. It regulates thrust for a descending touchdown, then cuts on contact. It never stages. Clearance uses part collider bounds. Available thrust is an estimate for throttleable engines and can differ from actual thrust. Landing accuracy depends on the rocket and trajectory. The controller estimates sideways stopping time and allows extra braking time when drifting away. It cannot recover every trajectory.</li>
+<li><a href="https://github.com/TurtleBotDev/KSL/blob/main/Programs/grassHopper/main.ts">grassHopper</a> flies between the stock KSC launchpad and the east H on the <strong>level 3 VAB</strong>. Start on the pad, with fuel for a complete hop, stable landing supports, throttleable engines, good gimbal authority and a sea-level TWR above 1.18. <strong>Play starts a three-second countdown and fires one stage if no throttleable engines are active.</strong> For first tests use a single stage with no clamps, an intact VAB, clear pads and 1× time. The program calibrates its height on the launchpad, climbs above the roof, brakes, aligns, lands, and cuts throttle for three seconds. It repeats until stopped. Use <strong>Stop at landing</strong> to finish the current leg, or F8 for immediate manual control. The program checks connected LiquidFuel and Oxidizer before departing again, reserving 115% of the last leg’s cost. This is an estimate and cannot protect against fuel starvation on the first leg, blocked fuel lines or unusual propellants.</li>
+</ul>
+<h2 id="examples-orbital-return">Orbital return</h2>
+<p>Load <a href="https://github.com/TurtleBotDev/KSL/blob/main/Programs/deorbit/main.ts">deorbit</a> in flight. It is tuned for a wingless, four-engine stock Kerbin booster, with the engines already activated, throttle zero, ample gimbal authority and a working reaction wheel. Use a disposable save. Start near a circular, eastbound equatorial <strong>150 km</strong> orbit with a full tank. The flight test begins in orbit. A vehicle that launched itself can be too short of propellant. No automatic staging, orbit insertion or refuelling occurs in the program.</p>
+<p>The script commands zero throttle and turns the rocket. It can wait most of an orbit for the next ignition window. It uses a powered descent, scheduling the horizontal braking ahead of the densest air. It estimates fuel use and peak dynamic pressure over candidate descent times and adjusts the burn from live position, velocity and drag. The last segment uses a bundled copy of hoverslam. The estimates assume the test booster’s stock LiquidFuel/Oxidizer mixture and Vector engine performance. They are not a flight guarantee. Keep 1× physics for guidance, leave the vessel active, and disable other autopilots.</p>
+<p>For a fuel-saving alternative, <a href="https://github.com/TurtleBotDev/KSL/blob/main/Programs/orbitalSlam/main.ts">orbitalSlam</a> deliberately targets a long impact. Its short deorbit burn is followed by a coast, then an entry burn starting near 36.5 km. This limits the speed of the unshielded engines in dense air. The initial 74 km overshoot reserves room for that burn. A second coast uses atmospheric drag. It trims excessive downrange error with small retrograde pulses. It predicts the stopping point before the main retrograde burn and reassesses throttle as it brakes. A short lateral correction then aims across the pad. During <strong>Free fall</strong> the script commands zero throttle until the predicted stopping height or the time needed to cancel sideways motion calls for the last burn. The <strong>Hoverslam</strong> phase ends on contact. It uses the same full-tank test vehicle and an even narrower starting orbit. Leave it pointing retrograde under script control. It is experimental. An unexpectedly short approach, thermal damage, slow rotation, and crossrange error can defeat this strategy.</p>
+<h2 id="examples-two-computers">Two computers</h2>
+<p><a href="media/helipad.gif"><img alt="Starship descending to a second helipad beside its booster" loading="lazy" src="media/helipad.gif"/></a></p>
+<p>Each stage can run its own program after <a href="#separation-and-radio">separation</a>. The Starship landing is a demonstration video. The playable vehicle is <a href="#drone">Tiny Drone</a>.</p><footer><a href="#reference"><small>← Previous</small>API reference</a><a href="#drone"><small>Next →</small>Tiny Drone</a></footer></article>
+<article id="drone" data-title="Tiny Drone" data-group="Reference">
+<div class="eyebrow">Reference</div><h1>Tiny Drone</h1><p>A timed KSL obstacle course for the stock, fully upgraded KSC on Kerbin. Use Sandbox, a clear launchpad, normal gravity, stock aerodynamics and 1× physics. The gaps are tight enough for changes to the buildings, the flight model or the starting attitude to matter.</p>
+<p><a href="https://github.com/TurtleBotDev/KSL/releases/download/v0.11.3/KSL-Overdrive-0.11.3.zip">Download the demo ZIP</a> · <a href="https://raw.githubusercontent.com/TurtleBotDev/KSL/main/docs/media/overdrive.mp4">Watch the uncut flight</a> · <a href="https://github.com/TurtleBotDev/KSL/releases/download/v0.11.3/KSL-Overdrive.mp4">Download the MP4</a> · <a href="https://github.com/TurtleBotDev/KSL/blob/main/experiments/TinyDrone/overdrive/main.ts">Read the autopilot</a></p>
+<p>The ZIP includes KSL, the craft and the TypeScript program. <strong>Play overdrive ignites the engine after 0.6 seconds.</strong> Use a sandbox save.</p>
+<p><a href="media/preview.gif"><img alt="Tiny Drone flips under a bridge and powers away" loading="lazy" src="media/preview.gif"/></a></p>
+<h2 id="drone-fly-the-lap">Fly the lap</h2>
+<ol>
+<li>Extract the package into KSP 1.12.5. Use the included KSL 0.11.3 plugin to enable the camera. Back up any existing KSL folder before merging the update. KSL scripts are local files, so keep a copy of any edits.</li>
+<li>In the VAB, load the stock craft <strong>Tiny Drone - Overdrive</strong>, then launch without changing its orientation. You can also copy the craft to the save's own Ships/VAB folder if stock craft are hidden.</li>
+<li>With the drone still on the pad, select <strong>overdrive</strong> in KSL. Use the compact widget to see the clock and live telemetry. <strong>Play</strong> stages the engine automatically after 0.6 seconds. Leave the flight controls alone. The external view tracks your direction of travel through both flips. To use the camera manually, set <code>c.chaseCamera=false</code> in <code>main.ts</code> before starting.</li>
+<li>Stop with F8. Revert to launch for another attempt.</li>
+</ol>
+<p>This race copy carries 90 Liquid Fuel and 110 Oxidizer in each side tank. The small central tank still has 18 and 22. It uses the original engine, reaction wheel, probe core and geometry. The race controller is tuned to a launch mass of 9.41 t. Keep the resource amounts as supplied.</p>
+<h2 id="drone-course">Course</h2>
+<p>Accelerate southwest and backflip toward the tracking station. Thread the dishes, take the low R&amp;D tunnel westbound, curl around the buildings, flip under the diagonal skybridge, hook back through the tunnel eastbound and sprint south of the VAB to the launchpad. No extra lap, runway leg, time warp or simulation speed change.</p>
+<p>Measured gate centres, approximate for stock KSC</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th style="text-align: right;">Latitude</th>
+<th style="text-align: right;">Longitude</th>
+<th style="text-align: right;">Floor to ceiling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Low R&amp;D tunnel</td>
+<td style="text-align: right;">-0.104952°</td>
+<td style="text-align: right;">-74.637460°</td>
+<td style="text-align: right;">7.8 m</td>
+</tr>
+<tr>
+<td>R&amp;D skybridge</td>
+<td style="text-align: right;">-0.112725°</td>
+<td style="text-align: right;">-74.643655°</td>
+<td style="text-align: right;">15.3 m</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="drone-timed-flight-in-ksp-1-12-5">Timed flight in KSP 1.12.5</h2>
+<p><strong>40.48 seconds</strong> from ignition to touchdown. Top speed was <strong>710 km/h</strong>. All ten parts stayed attached, with a pad error of 2.08 m at touchdown and about 9% of starting propellant left. Both flips are performed while moving. The camera follows the ground track, with a small vertical adjustment for climbs and dives.</p>
+<p>KSL measures from the staging command to the last physics tick before contact. Let the drone settle after touchdown. This is a single timed run. The course uses very small margins and slight variations in starting orientation and physics timing can cause collisions. The same ten parts and 9.41 t starting mass as the 47.46 s Afterburner lap are used here.</p>
+<h2 id="drone-source">Source</h2>
+<p>The <a href="https://github.com/TurtleBotDev/KSL/blob/main/experiments/TinyDrone/overdrive/main.ts">autopilot</a> contains the complete control loop and route. The route is a quintic spline using local east, north and altitude above sea level. Time on the spline is a guidance parameter. The opening sprint and the bridge and braking manoeuvres take over steering directly. To rebuild the embedded spline after editing <a href="https://github.com/TurtleBotDev/KSL/blob/main/experiments/TinyDrone/overdrive.py">the waypoints</a>, run <code>python overdrive.py</code> with NumPy and SciPy installed. Python is unnecessary for flight.</p>
+<p>The instrumented test game records telemetry and frames. Neither the test harness nor any external navigation mod is part of this package. KSL clearance estimates depend on the bounding boxes of the parts and the stock colliders. They do not measure the exact mesh-to-surface distance.</p><footer><a href="#examples"><small>← Previous</small>Flight examples</a><a href="#troubleshooting"><small>Next →</small>Troubleshooting</a></footer></article>
+<article id="troubleshooting" data-title="Troubleshooting" data-group="Reference">
+<div class="eyebrow">Reference</div><h1>Troubleshooting</h1><div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Program missing</td>
+<td>Put <code>main.ts</code> directly in a program folder, open <strong>Library</strong> and select <strong>Load</strong>.</td>
+</tr>
+<tr>
+<td>Old code still flies</td>
+<td>Resolve editor conflicts, save, stop the current session and press <strong>Play</strong> again.</td>
+</tr>
+<tr>
+<td>Panel disappears immediately</td>
+<td>Keep <code>main</code> running with <code>await wait.until(...)</code> or a yielding loop.</td>
+</tr>
+<tr>
+<td>Craft has no steering</td>
+<td>Check EC, control authority, reference orientation, SAS and competing autopilots.</td>
+</tr>
+<tr>
+<td>Background stage stops</td>
+<td>Check that it still has a terminal, power, an active session and loaded physics.</td>
+</tr>
+<tr>
+<td>Need a command or exact type</td>
+<td>Enter <code>help</code> in the terminal or open <a href="https://github.com/TurtleBotDev/KSL/blob/main/Programs/ksl.d.ts">ksl.d.ts</a>.</td>
+</tr>
+</tbody>
+</table></div><footer><a href="#drone"><small>← Previous</small>Tiny Drone</a><a href="#build"><small>Next →</small>Build from source</a></footer></article>
+<article id="build" data-title="Build from source" data-group="Reference">
+<div class="eyebrow">Reference</div><h1>Build from source</h1><p>Use Windows x64, .NET SDK, .NET Framework 4.7.2 targeting pack, Visual Studio 2022 C++ and LLVM/Clang tools, Node and npm. Run PowerShell from the repository root.</p>
+<div class="snippet"><div class="file">
+<span><b>&gt;_</b>PowerShell</span>
+<button class="copy" type="button"><svg><use href="#copy"></use></svg>Copy</button></div>
+<pre tabindex="0"><code><span class="p">.\</span><span class="n">build</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-KspRoot</span> <span class="p">(</span><span class="nb">Read-Host</span> <span class="s1">'KSP installation folder'</span><span class="p">)</span></code></pre></div>
+<p>The script regenerates the part mesh and palette with model.cjs, downloads pinned QuickJS-NG and TypeScript sources, compiles, type-checks, runs the standalone checks and writes ZIPs under dist. The game files remain local. The normal build runs the standalone checks without launching the game.</p>
+<h2 id="build-documentation">Documentation</h2>
+<p>The <a href="https://github.com/TurtleBotDev/KSL/tree/main/tools/guide">guide generator</a> builds these pages from the project Markdown and the TypeScript declarations. It does not require a copy of the game.</p><footer><a href="#troubleshooting"><small>← Previous</small>Troubleshooting</a><span></span></footer></article>
+</main>
+<aside id="rail" aria-label="Current page"><div id="toc"></div><div class="more"><a href="https://github.com/TurtleBotDev/KSL/blob/main/Programs/ksl.d.ts">Type declarations ↗</a><a href="https://github.com/TurtleBotDev/KSL/issues">Report an issue ↗</a></div></aside>
+</div>
+<dialog aria-label="Search the guide"><div class="query"><svg><use href="#magnify"/></svg><input type="search" placeholder="Search pages and API names" aria-label="Search pages and API names" autocomplete="off" autofocus><button id="close">Esc</button></div>
+<div id="results"></div><div class="hint">↑ ↓ Navigate &nbsp; · &nbsp; Enter Open &nbsp; · &nbsp; Esc Close</div></dialog>
+<div role="status" id="notice"></div>
+</body>
+</html>

@@ -1,58 +1,60 @@
 # KSL · Kerbal Scripting Language
 
-Program your spacecraft in TypeScript. Attach a **KSL Flight Computer**, open the in-game editor, and run a `main.ts` that can read telemetry, steer the craft and draw its own instruments. You can also edit the same files in your usual IDE.
+**Program your spacecraft in TypeScript.** Read live telemetry, write your own autopilot and build flight instruments with the `ksl` module. Edit in Kerbal Space Program or use your usual IDE. The compiler and runtime ship with the mod.
 
 **Kerbal Space Program 1.12.5 · Windows x64**
 
-[Download KSL](https://github.com/TurtleBotDev/KSL/releases/download/v0.11.3/KSL-0.11.3-win64.zip) · [API guide](docs/API.md) · [Flight manual](docs/flight-manual.md) · [TypeScript declarations](Programs/ksl.d.ts)
+[Download KSL](https://github.com/TurtleBotDev/KSL/releases/download/v0.11.3/KSL-0.11.3-win64.zip) · [Documentation](https://turtlebotdev.github.io/KSL/) · [API reference](https://turtlebotdev.github.io/KSL/#reference) · [Flight manual](docs/flight-manual.md) · [TypeScript declarations](Programs/ksl.d.ts)
 
-## Watch Tiny Drone fly the KSC circuit
+## Your first flight program
 
-[![Tiny Drone races through the tunnel, backflips under the skybridge and reignites its engine to fly clear of the buildings. Open the full flight video.](docs/media/preview.gif)](https://raw.githubusercontent.com/TurtleBotDev/KSL/main/docs/media/overdrive.mp4)
-
-**[Watch the uncut flight](https://raw.githubusercontent.com/TurtleBotDev/KSL/main/docs/media/overdrive.mp4)** · [Download the MP4](https://github.com/TurtleBotDev/KSL/releases/download/v0.11.3/KSL-Overdrive.mp4) · [Read the autopilot](experiments/TinyDrone/overdrive/main.ts)
-
-A single TypeScript program flies through the tracking dishes, clears the research tunnel twice, flips under the skybridge and lands back on the pad. The chase camera follows the direction of travel. The clip above shows two excerpts. The full recording runs at normal game speed with the KSL widget visible.
-
-| Lap | Peak speed | Touchdown from pad center | Propellant remaining |
-|---:|---:|---:|---:|
-| 40.48 s | 710 km/h | 2.08 m | 9% |
-
-[Fly the demo](https://github.com/TurtleBotDev/KSL/releases/download/v0.11.3/KSL-Overdrive-0.11.3.zip) with the included craft, mod and program. Read the [setup instructions](experiments/TinyDrone/OVERDRIVE.md) first. **Play overdrive** ignites the engine after 0.6 seconds. Small differences in orientation or physics timing can turn a clean run into a collision.
-
-## Starship returns to the VAB
-
-![Starship fires its engines on descent and lands on the helipad next to the booster.](docs/media/helipad.gif)
-
-The booster is already on the right helipad. Watch the upper stage turn upright, brake and touch down on the left. This flight shows what two KSL computers can do after [separation](docs/API.md#separation-and-radio). The downloadable demo is Tiny Drone.
-
-## Install and run your first program
-
-1. Close KSP. Extract **one** of the ZIPs above into the game folder. Check for `GameData/KSL/Plugins/KSL.dll`. Back up any existing programs before upgrading.
-2. In the VAB or SPH, find **KSL Flight Computer** under **Control**. Attach it to a powered craft with a command source.
-3. Open **KSL** on the toolbar. Choose **+ Program**, name it `dashboard` and replace its `main.ts` with the example below. Save with **Ctrl+S**.
-4. Launch the craft, then choose **Play dashboard**. This example reads instruments on the pad without touching the controls. Select **Widget** for the small flight panel.
+This `main.ts` waits for liftoff, tracks your height above the launchpad and prints the peak at touchdown. You fly the craft.
 
 ```ts
 import { terminal, ui, vessel, wait } from "ksl";
 
+const metres = (value: number) => Math.round(value) + " m";
+
 export async function main() {
-    terminal.print("Monitoring", vessel.name, "on", vessel.body);
+    const pad = vessel.altitude;
+    let peak = 0;
 
-    ui.section("FLIGHT");
-    ui.metric("Speed", () => vessel.surfaceSpeed.toFixed(1) + " m/s");
-    ui.metric("Altitude", () => vessel.altitude.toFixed(1) + " m");
-    ui.metric("Fuel", () => vessel.liquidFuel.toFixed(1) + " units", "accent");
+    ui.metric("Above pad", () => metres(vessel.altitude - pad));
+    ui.metric("Peak", () => metres(peak), "accent");
 
-    while (true) {
-        const charge = vessel.charge.toFixed(1);
-        terminal.print("Power", charge, "EC");
-        await wait.seconds(5);
+    await wait.until(() => !vessel.landed);
+    while (!vessel.landed) {
+        peak = Math.max(peak, vessel.altitude - pad);
+        await wait.tick();
     }
+    terminal.print("Touchdown! Peak height", metres(peak));
 }
 ```
 
-**F8** stops the program and releases control. The throttle stays at its last setting. Press **X** to cut throttle if needed. Closing the editor leaves the program running.
+KSL runs one program per vessel. `ui.metric` reads its value from a callback, so you register each instrument once. `await wait.tick()` resumes on KSP’s next physics step. At 1× that is usually every 20 ms of simulated time. Use `time.delta` in calculations.
+
+## Install and run your first program
+
+1. Close KSP. Back up any existing programs and extract the [KSL ZIP](https://github.com/TurtleBotDev/KSL/releases/download/v0.11.3/KSL-0.11.3-win64.zip) into the game folder. Check for `GameData/KSL/Plugins/KSL.dll`.
+2. In the VAB or SPH, attach a **KSL Flight Computer** from **Control** to a powered craft with a command source.
+3. Open **KSL → + Program**, name it `altimeter`, paste the example into `main.ts` and save with **Ctrl+S**.
+4. On the pad, select **Play altimeter** and switch to **Widget**. Both readings should start near zero. Launch manually and watch the peak hold as you descend.
+
+**F8** stops a program and releases control. The last throttle setting stays in effect. Press **X** to cut throttle if needed. Closing the editor leaves the program running.
+
+## Writing TypeScript in KSL
+
+Use **Open folder** to edit `GameData/KSL/PluginData/Programs` in your IDE. Each program has a folder and a `main.ts` entry point. Add helper files with **+ File** and import them with relative paths such as `import { steer } from "./guidance"`.
+
+The in-game editor refreshes unmodified files when you save elsewhere. Restart a running program to pick up changes. The bundled [type declarations](Programs/ksl.d.ts) and [tsconfig.json](Programs/tsconfig.json) provide completions and type checking in an external TypeScript editor. KSL reports syntax errors in game.
+
+| What you want to do | API | Example |
+|---|---|---|
+| Display live flight data | [`vessel`, `ui`, `terminal`](docs/API.md#instruments) | [Dashboard](examples/dashboard/main.ts) |
+| Steer and regulate thrust | [`controls`, `autopilot`](docs/API.md#controls) | [Hover](Programs/Hover/main.ts) |
+| Time a landing burn | [`time`, `wait`](docs/API.md#timing) | [hoverslam](Programs/hoverslam/main.ts) |
+| Predict an atmospheric coast | [`aero`](docs/API.md#aerodynamics) | [orbitalSlam](Programs/orbitalSlam/main.ts) |
+| Coordinate two vessels | [`computers`, `radio`](docs/API.md#separation-and-radio) | [Transmitter and receiver](docs/API.md#separation-and-radio) |
 
 ## Inside the IDE
 
@@ -62,19 +64,13 @@ export async function main() {
 |:---:|:---:|:---:|
 | [![Browse projects on disk or load them onto the current vessel](docs/media/library.png)](docs/media/library.png) | [![Change transparency, line numbers and syntax colors](docs/media/settings.png)](docs/media/settings.png) | [![Watch live instruments with the editor collapsed](docs/media/widget.png)](docs/media/widget.png) |
 
-**Open folder** takes you to `GameData/KSL/PluginData/Programs`. Each program is a directory with a `main.ts`. Clean buffers refresh when you save externally. Restart a running program to pick up the changes. Use **Load** and **Unload** to choose which programs travel with a craft. The files stay on disk.
+## KSL in flight
 
-## What to try next
+| [Tiny Drone · watch the full flight](https://raw.githubusercontent.com/TurtleBotDev/KSL/main/docs/media/overdrive.mp4) | Starship lands beside its booster |
+|:---:|:---:|
+| [![Tiny Drone flies through a tunnel, backflips under the bridge and powers away.](docs/media/preview.gif)](https://raw.githubusercontent.com/TurtleBotDev/KSL/main/docs/media/overdrive.mp4) | ![Starship lands on the second VAB helipad.](docs/media/helipad.gif) |
 
-| Goal | Starting point |
-|---|---|
-| Write a control loop and keep it responsive | [API guide](docs/API.md) |
-| Hold altitude or fly a powered landing | [Hover](Programs/Hover/main.ts) · [hoverslam](Programs/hoverslam/main.ts) |
-| Predict a coast through the atmosphere | [Aerodynamics](docs/API.md#aerodynamics) · [Orbital return](Programs/orbitalSlam/main.ts) |
-| Start a second flight computer at separation | [Separation](docs/API.md#separation-and-radio)
-| Study the obstacle course | [Flight notes](experiments/TinyDrone/OVERDRIVE.md) · [Route generator](experiments/TinyDrone/overdrive.py) |
-
-KSL includes its TypeScript compiler and QuickJS-NG runtime. Playing requires no Node.js installation. Run only scripts you trust. Robotics and propeller controls require Breaking Ground.
+[Read the Tiny Drone autopilot](experiments/TinyDrone/overdrive/main.ts) · [Fly the demo](experiments/TinyDrone/OVERDRIVE.md)
 
 ## Build from source
 
